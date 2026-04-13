@@ -36,6 +36,125 @@
 #let p3   = json("assets/p3.json")
 #let p4   = json("assets/p4.json")
 
+// Extract a short domain label from a URL: https://www.cnbc.com/x/y → "CNBC"
+#let extract-domain(url) = {
+  let s = url
+  s = s.replace("https://", "").replace("http://", "")
+  s = s.replace("www.", "")
+  let host = s.split("/").at(0)
+  let parts = host.split(".")
+  // Drop trailing TLDs like ".com", ".org", ".net", ".com.ph"
+  let kept = parts.filter(p => p not in ("com", "org", "net", "edu", "gov", "co", "io", "ai", "ph", "sg", "vn", "hk", "jp"))
+  if kept.len() == 0 { upper(parts.at(0)) } else { upper(kept.at(-1)) }
+}
+
+#let format-pubdate(iso) = {
+  // "2026-04-13" → "2026·04·13"
+  iso.replace("-", "·")
+}
+
+#let pad2(n) = if n < 10 { "0" + str(n) } else { str(n) }
+
+// Group news items by category in stable rank order.
+// Returns: array of (category: str, items: array)
+#let group-by-category(items) = {
+  let order = ()           // category names in first-seen order
+  let buckets = (:)         // category → array of items
+  for it in items {
+    let cat = it.category
+    if cat not in buckets {
+      order.push(cat)
+      buckets.insert(cat, ())
+    }
+    buckets.at(cat).push(it)
+  }
+  order.map(c => (category: c, items: buckets.at(c)))
+}
+
+#let render-news-item(item) = block(breakable: false, below: 7pt)[
+  #grid(
+    columns: (1fr, auto),
+    align:   (left + top, right + top),
+    gutter:  6pt,
+    text(
+      size:     brand.size-headline,
+      font:     brand.font-serif,
+      weight:   700,
+      tracking: -0.01em,
+      fill:     brand.ink,
+    )[#item.headline],
+    text(
+      size:     brand.size-mono,
+      font:     brand.font-mono,
+      fill:     brand.muted,
+      tracking: 0.05em,
+    )[#upper(format-pubdate(item.published_date))],
+  )
+  #v(2pt)
+  #text(size: brand.size-body, fill: brand.ink)[#item.summary]
+  #v(3pt)
+  #text(
+    size:     brand.size-mono,
+    font:     brand.font-mono,
+    fill:     brand.muted,
+    tracking: 0.05em,
+  )[#item.sources.map(u => upper(extract-domain(u)) + " ↗").join("  ")]
+]
+
+#let render-subcard(group) = block(
+  breakable: true,
+  width:     100%,
+  fill:      brand.subcard,
+  stroke:    0.5pt + brand.hairline,
+  radius:    2pt,
+  inset:     8pt,
+  below:     10pt,
+)[
+  #block(
+    below: 6pt,
+    stroke: (bottom: 0.5pt + brand.hairline),
+    inset:  (bottom: 4pt),
+  )[
+    #text(
+      size:     brand.size-sublabel,
+      font:     brand.font-sans,
+      fill:     brand.muted,
+      tracking: 0.16em,
+      weight:   600,
+    )[#upper(group.category)]
+  ]
+  #for it in group.items {
+    render-news-item(it)
+  }
+]
+
+#let render-news-section(num, source) = {
+  text(
+    size:     brand.size-eyebrow-sec,
+    font:     brand.font-sans,
+    fill:     brand.muted,
+    tracking: 0.18em,
+  )[#upper("Section " + pad2(num))]
+  v(2pt)
+  text(
+    size:     brand.size-section,
+    font:     brand.font-serif,
+    weight:   700,
+    tracking: -0.02em,
+    fill:     brand.ink,
+  )[#source.digest_section]
+  v(3pt)
+  line(length: 100%, stroke: 1.5pt + brand.rule)
+  v(8pt)
+  let groups = group-by-category(source.news_items)
+  columns(3, gutter: 14pt)[
+    #for g in groups {
+      render-subcard(g)
+    }
+  ]
+  v(0.6cm)
+}
+
 // ── PAGE SETUP ────────────────────────────────────────────────
 #set page(
   paper:  "a4",
@@ -98,5 +217,4 @@
 
 // ── DOCUMENT ───────────────────────────────────────────────────
 #masthead(meta)
-
-#text(fill: brand.muted)[_(content scaffold — sections will be inserted in subsequent tasks)_]
+#render-news-section(1, p2)
