@@ -155,6 +155,67 @@
   v(0.6cm)
 }
 
+#let render-events-table(num, source) = {
+  text(
+    size:     brand.size-eyebrow-sec,
+    font:     brand.font-sans,
+    fill:     brand.muted,
+    tracking: 0.18em,
+  )[#upper("Section " + pad2(num))]
+  v(2pt)
+  text(
+    size:     brand.size-section,
+    font:     brand.font-serif,
+    weight:   700,
+    tracking: -0.02em,
+    fill:     brand.ink,
+  )[#source.digest_section]
+  v(3pt)
+  line(length: 100%, stroke: 1.5pt + brand.rule)
+  v(8pt)
+
+  let header-cell(label) = text(
+    size:     7pt,
+    font:     brand.font-sans,
+    fill:     brand.muted,
+    tracking: 0.16em,
+    weight:   600,
+  )[#upper(label)]
+
+  table(
+    columns: (20%, 42%, 10%, 18%, 10%),
+    inset:   (x: 6pt, y: 6pt),
+    align:   (left + top, left + top, left + top, left + top, left + top),
+    stroke: (x, y) => (
+      bottom: if y == 0 { 1.5pt + brand.rule } else { 0.5pt + brand.hairline },
+      top:    none,
+      left:   none,
+      right:  none,
+    ),
+    header-cell("Event"),
+    header-cell("Description"),
+    header-cell("Date"),
+    header-cell("Location"),
+    header-cell("Link"),
+    ..source.events_and_opportunities.map(ev => (
+      text(size: brand.size-table-name, weight: 700)[#ev.name],
+      text(size: brand.size-table-body)[#ev.summary],
+      text(
+        size:     8pt,
+        font:     brand.font-mono,
+        fill:     brand.ink,
+      )[#format-pubdate(ev.event_date)],
+      text(size: brand.size-table-loc)[#ev.location],
+      text(
+        size:     brand.size-mono,
+        font:     brand.font-mono,
+        fill:     brand.muted,
+        tracking: 0.05em,
+      )[#upper(extract-domain(ev.link)) + " ↗"],
+    )).flatten()
+  )
+}
+
 // ── PAGE SETUP ────────────────────────────────────────────────
 #set page(
   paper:  "a4",
@@ -218,3 +279,4 @@
 // ── DOCUMENT ───────────────────────────────────────────────────
 #masthead(meta)
 #render-news-section(1, p2)
+#render-events-table(4, p4)
