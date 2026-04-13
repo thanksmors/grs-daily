@@ -237,6 +237,55 @@
   spacing: 0.65em,
 )
 
+// ── RUNNING HEADER (pages ≥ 2) ────────────────────────────────
+#set page(
+  header: context {
+    let page-num = counter(page).get().at(0)
+    if page-num >= 2 {
+      grid(
+        columns: (1fr, auto, 1fr),
+        align: (left + bottom, center + bottom, right + bottom),
+        text(
+          size: brand.size-running,
+          font: brand.font-sans,
+          fill: brand.muted,
+          tracking: 0.18em,
+        )[#upper(meta.date + "  ·  Oak Drive Ventures")],
+        text(
+          size: 10pt,
+          font: brand.font-serif,
+          weight: 700,
+          fill: brand.ink,
+        )[Morning Intelligence],
+        text(
+          size: brand.size-running,
+          font: brand.font-sans,
+          fill: brand.muted,
+          tracking: 0.18em,
+        )[#upper("Page " + str(page-num))],
+      )
+      v(2pt)
+      line(length: 100%, stroke: 0.5pt + brand.hairline)
+    }
+  },
+  footer: context {
+    let page-num    = counter(page).get().at(0)
+    let total-pages = counter(page).final().at(0)
+    if page-num == total-pages {
+      line(length: 100%, stroke: 0.5pt + brand.hairline)
+      v(2pt)
+      align(right)[
+        #text(
+          size: 7pt,
+          font: brand.font-mono,
+          fill: brand.muted,
+          tracking: 0.16em,
+        )[#upper("Powered by Opus & Perplexity")]
+      ]
+    }
+  },
+)
+
 // ── MASTHEAD (page 1 only) ────────────────────────────────────
 #let masthead(meta) = {
   align(center)[
