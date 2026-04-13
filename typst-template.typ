@@ -11,9 +11,9 @@
   rule:       rgb("#111111"),
   subcard:    rgb("#FBFBFA"),
 
-  font-serif: ("Newsreader", "Source Serif 4", "Georgia"),
+  font-serif: ("Newsreader 16pt", "Newsreader", "Source Serif 4", "Georgia"),
   font-sans:  ("Inter Display", "Inter", "Helvetica Neue"),
-  font-mono:  ("JetBrains Mono", "SF Mono", "Menlo"),
+  font-mono:  ("JetBrainsMono NF", "JetBrainsMono NFM", "JetBrains Mono", "SF Mono", "Menlo"),
 
   size-body:        10.5pt,
   size-headline:    12pt,
