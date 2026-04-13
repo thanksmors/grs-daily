@@ -278,5 +278,11 @@
 
 // ── DOCUMENT ───────────────────────────────────────────────────
 #masthead(meta)
+
 #render-news-section(1, p2)
+#render-news-section(2, p3)
+
+#pagebreak()
+
+#render-news-section(3, p1)
 #render-events-table(4, p4)
