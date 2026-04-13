@@ -18,7 +18,6 @@
   size-body:        10.5pt,
   size-headline:    12pt,
   size-section:     22pt,
-  size-masthead:    32pt,
   size-eyebrow-sec: 8pt,
   size-sublabel:    7pt,
   size-mono:        7pt,
@@ -225,7 +224,7 @@
 #set page(
   paper:  "a4",
   fill:   brand.paper,
-  margin: brand.margin,
+  margin: (top: brand.margin + 0.5cm, bottom: brand.margin + 0.5cm, left: brand.margin, right: brand.margin),
   numbering: none,
 )
 
@@ -242,36 +241,34 @@
   spacing: 0.65em,
 )
 
-// ── RUNNING HEADER (pages ≥ 2) ────────────────────────────────
+// ── RUNNING HEADER ────────────────────────────────────────────
 #set page(
   header: context {
     let page-num = counter(page).get().at(0)
-    if page-num >= 2 {
-      grid(
-        columns: (1fr, auto, 1fr),
-        align: (left + bottom, center + bottom, right + bottom),
-        text(
-          size: brand.size-running,
-          font: brand.font-sans,
-          fill: brand.muted,
-          tracking: 0.18em,
-        )[#upper(meta.date + "  ·  Oak Drive Ventures")],
-        text(
-          size: 10pt,
-          font: brand.font-serif,
-          weight: 700,
-          fill: brand.ink,
-        )[Morning Intelligence],
-        text(
-          size: brand.size-running,
-          font: brand.font-sans,
-          fill: brand.muted,
-          tracking: 0.18em,
-        )[#upper("Page " + str(page-num))],
-      )
-      v(2pt)
-      line(length: 100%, stroke: 0.5pt + brand.hairline)
-    }
+    grid(
+      columns: (1fr, auto, 1fr),
+      align: (left + bottom, center + bottom, right + bottom),
+      text(
+        size: brand.size-running,
+        font: brand.font-sans,
+        fill: brand.muted,
+        tracking: 0.18em,
+      )[#upper(meta.date + "  ·  Oak Drive Ventures")],
+      text(
+        size: 10pt,
+        font: brand.font-serif,
+        weight: 700,
+        fill: brand.ink,
+      )[Morning Intelligence],
+      text(
+        size: brand.size-running,
+        font: brand.font-sans,
+        fill: brand.muted,
+        tracking: 0.18em,
+      )[#upper("Page " + str(page-num))],
+    )
+    v(2pt)
+    line(length: 100%, stroke: 0.5pt + brand.hairline)
   },
   footer: context {
     let page-num    = counter(page).get().at(0)
@@ -291,47 +288,7 @@
   },
 )
 
-// ── MASTHEAD (page 1 only) ────────────────────────────────────
-#let masthead(meta) = {
-  align(center)[
-    #text(
-      size: 7pt,
-      font: brand.font-sans,
-      fill: brand.muted,
-      tracking: 0.16em,
-    )[#upper[#meta.date  ·  Oak Drive Ventures Inc.  ·  Est. 2014]]
-
-    #v(0.2cm)
-
-    #text(
-      size: brand.size-masthead,
-      font: brand.font-serif,
-      weight: 800,
-      fill: brand.ink,
-      tracking: -0.02em,
-    )[Morning Intelligence]
-
-    #v(0.15cm)
-    #line(length: 100%, stroke: 0.5pt + brand.hairline)
-    #v(0.08cm)
-
-    #text(
-      size: 7pt,
-      font: brand.font-sans,
-      fill: brand.muted,
-      tracking: 0.16em,
-    )[#upper[#meta.topics.join("  ·  ")]]
-
-    #v(0.1cm)
-    #line(length: 100%, stroke: 1.5pt + brand.rule)
-    #v(0.04cm)
-    #line(length: 100%, stroke: 0.5pt + brand.hairline)
-  ]
-  v(0.4cm)
-}
-
 // ── DOCUMENT ───────────────────────────────────────────────────
-#masthead(meta)
 
 #render-news-section(1, p2)
 #render-news-section(2, p3)
