@@ -2,8 +2,9 @@
 """Sanitize and stage daily JSON briefing inputs for the Typst template.
 
 Reads p1-*.json, p2-*.json, p3-*.json, p4-*.json from the project root,
-sanitizes "blind spot" tokens, takes top-9 by rank for p1/p2/p3, sorts p4
-events by event_date descending, and writes the staged files to assets/.
+sanitizes "blind spot" tokens, sorts p4 events by event_date ascending
+(filtering out past dates and entries with no event_date), and writes the
+staged files to assets/.
 """
 
 import glob
@@ -62,10 +63,9 @@ def _sanitize_news_item(item: dict) -> dict:
     return out
 
 
-def load_news_section(path: Path, top_n: int = 9) -> dict:
+def load_news_section(path: Path) -> dict:
     raw = json.loads(Path(path).read_text())
     items = sorted(raw.get("news_items", []), key=lambda x: x.get("rank", 9999))
-    items = items[:top_n]
     items = [_sanitize_news_item(it) for it in items]
     return {
         "digest_section": sanitize_string(raw.get("digest_section", "")),
@@ -73,10 +73,16 @@ def load_news_section(path: Path, top_n: int = 9) -> dict:
     }
 
 
-def load_events_section(path: Path) -> dict:
+def load_events_section(path: Path, brief_date: str | None = None) -> dict:
     raw = json.loads(Path(path).read_text())
     events = list(raw.get("events_and_opportunities", []))
-    events.sort(key=lambda e: e.get("event_date", ""), reverse=True)
+    # Skip entries with empty event_date (e.g., export opportunities)
+    events = [e for e in events if e.get("event_date", "") != ""]
+    # Filter out past events
+    if brief_date:
+        events = [e for e in events if e.get("event_date", "") >= brief_date]
+    # Sort ascending (earliest first)
+    events.sort(key=lambda e: e.get("event_date", ""))
     return {
         "digest_section": sanitize_string(raw.get("digest_section", "")),
         "events_and_opportunities": events,
@@ -102,18 +108,18 @@ def run_pipeline(inputs: dict, out_dir: Path, brief_date: str | None = None) -> 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    p1 = load_news_section(inputs["p1"], top_n=9)
-    p2 = load_news_section(inputs["p2"], top_n=9)
-    p3 = load_news_section(inputs["p3"], top_n=9)
-    p4 = load_events_section(inputs["p4"])
+    if brief_date is None:
+        brief_date = _date_from_filename(Path(inputs["p1"]))
+
+    p1 = load_news_section(inputs["p1"])
+    p2 = load_news_section(inputs["p2"])
+    p3 = load_news_section(inputs["p3"])
+    p4 = load_events_section(inputs["p4"], brief_date=brief_date)
 
     (out_dir / "p1.json").write_text(json.dumps(p1, indent=2))
     (out_dir / "p2.json").write_text(json.dumps(p2, indent=2))
     (out_dir / "p3.json").write_text(json.dumps(p3, indent=2))
     (out_dir / "p4.json").write_text(json.dumps(p4, indent=2))
-
-    if brief_date is None:
-        brief_date = _date_from_filename(Path(inputs["p1"]))
 
     meta = {"date": brief_date, "topics": list(STATIC_TOPICS)}
     (out_dir / "brief-meta.json").write_text(json.dumps(meta, indent=2))

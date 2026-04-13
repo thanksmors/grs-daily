@@ -53,8 +53,8 @@ def test_load_events_sorts_ascending_and_filters_past():
     pb = _load_parser()
     data = pb.load_events_section(FIXTURES / "p4-test.json", brief_date="2026-04-14")
     dates = [e["event_date"] for e in data["events_and_opportunities"]]
-    # Ascending: March, May, November. Past (April 1 < April 14) and empty filtered out.
-    assert dates == ["2026-03-18", "2026-05-22", "2026-11-18"]
+    # Ascending: May, November. Past dates (March 18, April 1 < April 14) and empty filtered out.
+    assert dates == ["2026-05-22", "2026-11-18"]
 
 
 def test_load_events_skips_empty_event_date():
