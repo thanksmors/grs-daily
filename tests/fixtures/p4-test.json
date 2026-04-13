@@ -1,0 +1,8 @@
+{
+  "digest_section": "Strategic Expos, Trade Events & Export Opportunities",
+  "events_and_opportunities": [
+    {"rank": 1, "name": "Event A", "type": "Expo", "announcement_date": "2025-06-01", "event_date": "2026-05-22", "location": "Manila", "summary": "Earlier event.", "link": "https://philsme.com"},
+    {"rank": 2, "name": "Event B", "type": "Expo", "announcement_date": "2025-06-01", "event_date": "2026-11-18", "location": "Singapore", "summary": "Later event.", "link": "https://www.visitsingapore.com"},
+    {"rank": 3, "name": "Event C", "type": "Expo", "announcement_date": "2025-06-01", "event_date": "2026-03-18", "location": "Bangkok", "summary": "Earliest event.", "link": "https://www.ppwapac.com"}
+  ]
+}

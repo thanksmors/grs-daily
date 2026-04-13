@@ -1,0 +1,17 @@
+{
+  "digest_section": "Global Macro, Vietnam & Blind Spots",
+  "news_items": [
+    {"rank": 3, "published_date": "2026-04-10", "headline": "Item Three", "category": "World", "summary": "Three.", "sources": ["https://www.example.com/a"]},
+    {"rank": 1, "published_date": "2026-04-13", "headline": "Item One", "category": "World", "summary": "One.", "sources": ["https://www.bloomberg.com/x"]},
+    {"rank": 2, "published_date": "2026-04-12", "headline": "Item Two", "category": "Vietnam", "summary": "Two.", "sources": ["https://www.cnbc.com/y"]},
+    {"rank": 4, "published_date": "2026-04-09", "headline": "Item Four", "category": "World", "summary": "Four.", "sources": ["https://example.org/z"]},
+    {"rank": 5, "published_date": "2026-04-08", "headline": "Item Five", "category": "World", "summary": "Five.", "sources": ["https://example.org/z"]},
+    {"rank": 6, "published_date": "2026-04-07", "headline": "Item Six", "category": "World", "summary": "Six.", "sources": ["https://example.org/z"]},
+    {"rank": 7, "published_date": "2026-04-06", "headline": "Item Seven", "category": "World", "summary": "Seven.", "sources": ["https://example.org/z"]},
+    {"rank": 8, "published_date": "2026-04-05", "headline": "Item Eight", "category": "World", "summary": "Eight.", "sources": ["https://example.org/z"]},
+    {"rank": 9, "published_date": "2026-04-04", "headline": "Item Nine", "category": "World", "summary": "Nine.", "sources": ["https://example.org/z"]},
+    {"rank": 10, "published_date": "2026-04-03", "headline": "Item Ten", "category": "Blind Spot Analysis", "summary": "Ten.", "sources": ["https://example.org/z"]},
+    {"rank": 11, "published_date": "2026-04-02", "headline": "Item Eleven", "category": "World", "summary": "Eleven (should be dropped).", "sources": ["https://example.org/z"]},
+    {"rank": 12, "published_date": "2026-04-01", "headline": "Item Twelve", "category": "World", "summary": "Twelve (should be dropped).", "sources": ["https://example.org/z"]}
+  ]
+}
