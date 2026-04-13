@@ -1,0 +1,28 @@
+# Generated artifacts
+assets/p1.json
+assets/p2.json
+assets/p3.json
+assets/p4.json
+assets/brief-meta.json
+briefing.pdf
+*.pdf
+
+# Fonts (downloaded, not vendored)
+fonts/*
+!fonts/.gitkeep
+
+# Brainstorm session files
+.superpowers/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
