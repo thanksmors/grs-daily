@@ -42,17 +42,15 @@ def sanitize_string(s: str) -> str:
         return s
     if re.fullmatch(r"\s*blind\s+spot\s+analysis\s*", s, re.IGNORECASE):
         return "Risk Watch"
-    # For digest sections, replace "& Blind Spots" with "& Risk Watch"
-    # Otherwise, just remove the blind spot tokens
-    if re.search(r"\s[,&]\s*blind\s+spots?\s*$", s, re.IGNORECASE):
-        # This is a digest section ending with "& Blind Spots"
-        cleaned = re.sub(r"\s[,&]\s*blind\s+spots?\s*$", " & Risk Watch", s, flags=re.IGNORECASE)
-    else:
-        # Regular removal of blind spot tokens
-        cleaned = _BLIND_SPOT_RE.sub("", s)
+    # In compound digest sections, replace "& Blind Spots" with "& Risk Watch"
+    # so the section doesn't lose its trailing category.
+    if re.search(r"[,&]\s*blind\s+spots?\s*$", s, re.IGNORECASE):
+        cleaned = re.sub(r"\s*[,&]\s*blind\s+spots?", " & Risk Watch", s, flags=re.IGNORECASE)
         cleaned = cleaned.strip()
-        cleaned = re.sub(r"\s+", " ", cleaned)
-        cleaned = re.sub(r"\s*[,&]\s*$", "", cleaned)
+        return cleaned
+    cleaned = _BLIND_SPOT_RE.sub("", s).strip()
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    cleaned = re.sub(r"\s*[,&]\s*$", "", cleaned)
     return cleaned
 
 
