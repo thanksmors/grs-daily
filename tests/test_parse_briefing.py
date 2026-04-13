@@ -20,7 +20,7 @@ def _load_parser():
 
 def test_sanitize_strips_blind_spot_from_digest_section():
     pb = _load_parser()
-    out = pb.sanitize_string("Global Macro, Vietnam & Blind Spots")
+    out = pb.sanitize_string("Global Macro, Vietnam Expansion & Blind Spots")
     assert "blind spot" not in out.lower()
     assert "Global Macro" in out
     assert "Vietnam" in out
@@ -33,27 +33,35 @@ def test_sanitize_replaces_blind_spot_category_with_risk_watch():
     assert out == "Risk Watch"
 
 
-def test_load_news_top_n_sorts_by_rank_and_truncates(tmp_path):
+def test_load_news_returns_all_items_sorted_by_rank():
     pb = _load_parser()
-    data = pb.load_news_section(FIXTURES / "p1-test.json", top_n=9)
-    assert data["digest_section"] == "Global Macro, Vietnam & Risk Watch"
-    assert len(data["news_items"]) == 9
+    data = pb.load_news_section(FIXTURES / "p1-test.json")
+    assert data["digest_section"] == "Global Macro, Vietnam Expansion & Risk Watch"
+    assert len(data["news_items"]) == 12
     ranks = [item["rank"] for item in data["news_items"]]
-    assert ranks == [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    assert ranks == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 
 def test_load_news_sanitizes_categories():
     pb = _load_parser()
-    data = pb.load_news_section(FIXTURES / "p1-test.json", top_n=9)
+    data = pb.load_news_section(FIXTURES / "p1-test.json")
     for item in data["news_items"]:
         assert "blind spot" not in item["category"].lower()
 
 
-def test_load_events_sorts_descending_by_event_date():
+def test_load_events_sorts_ascending_and_filters_past():
     pb = _load_parser()
-    data = pb.load_events_section(FIXTURES / "p4-test.json")
+    data = pb.load_events_section(FIXTURES / "p4-test.json", brief_date="2026-04-14")
     dates = [e["event_date"] for e in data["events_and_opportunities"]]
-    assert dates == ["2026-11-18", "2026-05-22", "2026-03-18"]
+    # Ascending: March, May, November. Past (April 1 < April 14) and empty filtered out.
+    assert dates == ["2026-03-18", "2026-05-22", "2026-11-18"]
+
+
+def test_load_events_skips_empty_event_date():
+    pb = _load_parser()
+    data = pb.load_events_section(FIXTURES / "p4-test.json", brief_date="2026-04-14")
+    for e in data["events_and_opportunities"]:
+        assert e["event_date"] != ""
 
 
 def test_pipeline_writes_all_assets(tmp_path, monkeypatch):
