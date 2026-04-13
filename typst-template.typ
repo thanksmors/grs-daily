@@ -55,11 +55,11 @@
 
 #let pad2(n) = if n < 10 { "0" + str(n) } else { str(n) }
 
-// Group news items by category in stable rank order.
-// Returns: array of (category: str, items: array)
-#let group-by-category(items) = {
-  let order = ()           // category names in first-seen order
-  let buckets = (:)         // category → array of items
+// Group news items by category in stable rank order, splitting groups > 4.
+// Returns: array of (category: str, items: array) where each items array ≤ 4.
+#let group-by-category(items, max-per-group: 4) = {
+  let order = ()
+  let buckets = (:)
   for it in items {
     let cat = it.category
     if cat not in buckets {
@@ -68,28 +68,27 @@
     }
     buckets.at(cat).push(it)
   }
-  order.map(c => (category: c, items: buckets.at(c)))
+  let result = ()
+  for c in order {
+    let all = buckets.at(c)
+    let i = 0
+    while i < all.len() {
+      let chunk = all.slice(i, calc.min(i + max-per-group, all.len()))
+      result.push((category: c, items: chunk))
+      i += max-per-group
+    }
+  }
+  result
 }
 
 #let render-news-item(item) = block(breakable: false, below: 7pt)[
-  #grid(
-    columns: (1fr, auto),
-    align:   (left + top, right + top),
-    gutter:  6pt,
-    text(
-      size:     brand.size-headline,
-      font:     brand.font-serif,
-      weight:   700,
-      tracking: -0.01em,
-      fill:     brand.ink,
-    )[#item.headline],
-    text(
-      size:     brand.size-mono,
-      font:     brand.font-mono,
-      fill:     brand.muted,
-      tracking: 0.05em,
-    )[#upper(format-pubdate(item.published_date))],
-  )
+  #text(
+    size:     brand.size-headline,
+    font:     brand.font-serif,
+    weight:   700,
+    tracking: -0.01em,
+    fill:     brand.ink,
+  )[#item.headline]
   #v(2pt)
   #text(size: brand.size-body, fill: brand.ink)[#item.summary]
   #v(3pt)
@@ -98,11 +97,17 @@
     font:     brand.font-mono,
     fill:     brand.muted,
     tracking: 0.05em,
-  )[#item.sources.map(u => upper(extract-domain(u)) + " ↗").join("  ")]
+  )[
+    #upper(format-pubdate(item.published_date))
+    #h(0.5em)
+    #text(fill: brand.hairline)[|]
+    #h(0.5em)
+    #item.sources.map(u => link(u)[#upper(extract-domain(u)) + " ↗"]).join("  ")
+  ]
 ]
 
 #let render-subcard(group) = block(
-  breakable: true,
+  breakable: false,
   width:     100%,
   fill:      brand.subcard,
   stroke:    0.5pt + brand.hairline,
