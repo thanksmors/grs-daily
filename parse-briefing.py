@@ -1,218 +1,137 @@
 #!/usr/bin/env python3
-"""Parse perplexity.md into perplexity-brief.qmd with hero + card divs."""
+"""Sanitize and stage daily JSON briefing inputs for the Typst template.
 
+Reads p1-*.json, p2-*.json, p3-*.json, p4-*.json from the project root,
+sanitizes "blind spot" tokens, takes top-9 by rank for p1/p2/p3, sorts p4
+events by event_date descending, and writes the staged files to assets/.
+"""
+
+import glob
+import json
 import re
+import sys
 from datetime import date
-from urllib.parse import urlparse
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+ASSETS = ROOT / "assets"
+
+STATIC_TOPICS = [
+    "World",
+    "Philippines Macro",
+    "Real Estate",
+    "Regulations",
+    "Tourism",
+    "Export",
+    "Events",
+    "Advertising",
+]
+
+# Regex that matches "blind spot" / "blind spots" optionally preceded by
+# a connector ("&" or "and") and surrounding whitespace.
+_BLIND_SPOT_RE = re.compile(r"\s*(?:&|and)?\s*blind\s+spots?", re.IGNORECASE)
 
 
-def extract_domain(url):
-    """Extract short domain from URL for link label."""
-    parsed = urlparse(url)
-    host = parsed.hostname or ""
-    host = re.sub(r"^www\.", "", host)
-    # Handle country-code TLDs like .com.ph, .gov.ph, .org.sg
-    host = re.sub(r"\.(com|gov|org|net|edu|co)\.[a-z]{2}$", "", host)
-    # Handle simple TLDs like .com, .org
-    host = re.sub(r"\.[a-z]{2,}$", "", host)
-    # Take last remaining part
-    parts = host.split(".")
-    return parts[-1] if parts else host
+def sanitize_string(s: str) -> str:
+    """Strip 'blind spot(s)' tokens from a user-visible string.
 
-
-def split_sentences(text):
-    """Split text into sentences, protecting common abbreviations."""
-    protected = text
-    abbrevs = [
-        "U.S.", "e.g.", "i.e.", "etc.", "vs.", "Dr.", "Mr.", "Mrs.",
-        "Jr.", "Sr.", "Inc.", "Corp.", "Ltd.", "Gov.", "Rep.", "Sen.",
-    ]
-    placeholders = {}
-    for i, abbr in enumerate(abbrevs):
-        ph = f"__ABBR{i}__"
-        placeholders[ph] = abbr
-        protected = protected.replace(abbr, ph)
-
-    sentences = re.split(r"(?<=\.)\s+(?=[A-Z])", protected)
-
-    result = []
-    for s in sentences:
-        for ph, abbr in placeholders.items():
-            s = s.replace(ph, abbr)
-        s = s.strip()
-        if s:
-            result.append(s)
-    return result
-
-
-def max_sentences(index):
-    """Return max sentence count for 1-based item index."""
-    if index == 1:
-        return 3
+    Special case: a value that is exactly 'Blind Spot Analysis' (or close
+    variants) becomes 'Risk Watch' so categories don't collapse to empty.
+    """
+    if not isinstance(s, str):
+        return s
+    if re.fullmatch(r"\s*blind\s+spot\s+analysis\s*", s, re.IGNORECASE):
+        return "Risk Watch"
+    # For digest sections, replace "& Blind Spots" with "& Risk Watch"
+    # Otherwise, just remove the blind spot tokens
+    if re.search(r"\s[,&]\s*blind\s+spots?\s*$", s, re.IGNORECASE):
+        # This is a digest section ending with "& Blind Spots"
+        cleaned = re.sub(r"\s[,&]\s*blind\s+spots?\s*$", " & Risk Watch", s, flags=re.IGNORECASE)
     else:
-        return 1
+        # Regular removal of blind spot tokens
+        cleaned = _BLIND_SPOT_RE.sub("", s)
+        cleaned = cleaned.strip()
+        cleaned = re.sub(r"\s+", " ", cleaned)
+        cleaned = re.sub(r"\s*[,&]\s*$", "", cleaned)
+    return cleaned
 
 
-def enforce_sentence_limit(summary, max_count):
-    """Truncate summary to max_count sentences. Fewer = leave as-is."""
-    sentences = split_sentences(summary)
-    if len(sentences) <= max_count:
-        return summary
-    result = "  ".join(sentences[:max_count])
-    if not result.rstrip().endswith("."):
-        result = result.rstrip() + "."
-    return result
+def _sanitize_news_item(item: dict) -> dict:
+    out = dict(item)
+    for field in ("headline", "category", "summary"):
+        if field in out:
+            out[field] = sanitize_string(out[field])
+    return out
 
 
-def parse_item(text):
-    """Parse a single news item block from perplexity.md."""
-    headline = ""
-    category = ""
-    summary_lines = []
-    sources = []
-    state = "find_headline"
-
-    for line in text.strip().split("\n"):
-        stripped = line.strip()
-
-        if state == "find_headline":
-            m = re.match(r"^###\s+\*\*(.+?)\*\*\s*$", stripped)
-            if m:
-                headline = m.group(1).strip()
-                state = "find_category"
-            continue
-
-        if state == "find_category":
-            m = re.match(r"^\*?\*?Category:\*?\*?\s*(.+)$", stripped)
-            if m:
-                category = m.group(1).strip()
-                state = "read_summary"
-            continue
-
-        if state == "read_summary":
-            if stripped.startswith("**Sources:**"):
-                src_text = stripped[len("**Sources:**"):]
-                # Markdown links [label](url)
-                links = re.findall(r"\[([^\]]*)\]\(([^)]+)\)", src_text)
-                for _, url in links:
-                    sources.append(url.strip())
-                # Bare URLs in brackets [https://...] or plain URLs
-                bare = re.findall(r"\[(https?://[^\]]+)\]", src_text)
-                sources.extend(u.strip() for u in bare)
-                if not links and not bare:
-                    sources.extend(re.findall(r"https?://[^\s,\]\)]+", src_text))
-                state = "done"
-            elif stripped:
-                summary_lines.append(stripped)
-
-    summary = "  ".join(summary_lines)
-
-    # If no **Sources:** line, extract inline markdown links as sources
-    if not sources:
-        inline_links = re.findall(r"\[([^\]]*)\]\(([^)]+)\)", summary)
-        for _, url in inline_links:
-            sources.append(url.strip())
-
-    # Strip inline markdown links from summary
-    summary = re.sub(r"\s*\[[^\]]*\]\([^)]*\)", "", summary)
-    summary = summary.strip()
-
+def load_news_section(path: Path, top_n: int = 9) -> dict:
+    raw = json.loads(Path(path).read_text())
+    items = sorted(raw.get("news_items", []), key=lambda x: x.get("rank", 9999))
+    items = items[:top_n]
+    items = [_sanitize_news_item(it) for it in items]
     return {
-        "headline": headline,
-        "category": category,
-        "summary": summary,
-        "sources": sources,
+        "digest_section": sanitize_string(raw.get("digest_section", "")),
+        "news_items": items,
     }
 
 
-def format_source_links(sources):
-    """Format source URLs as markdown links with domain labels."""
-    seen = set()
-    links = []
-    for url in sources:
-        if url in seen:
-            continue
-        seen.add(url)
-        domain = extract_domain(url)
-        links.append(f"[{domain}]({url})")
-    return " ".join(links)
+def load_events_section(path: Path) -> dict:
+    raw = json.loads(Path(path).read_text())
+    events = list(raw.get("events_and_opportunities", []))
+    events.sort(key=lambda e: e.get("event_date", ""), reverse=True)
+    return {
+        "digest_section": sanitize_string(raw.get("digest_section", "")),
+        "events_and_opportunities": events,
+    }
 
 
-def generate_qmd(items):
-    """Generate QMD content from parsed items."""
-    today = date.today()
-
-    lines = [
-        "---",
-        'title: "Morning Intelligence Briefing"',
-        f'date: "{today.isoformat()}"',
-        'date-format: "dddd, MMMM D, YYYY"',
-        "format:",
-        "  typst:",
-        "    template-partials:",
-        "      - typst-template.typ",
-        "      - typst-show.typ",
-        "    font-paths:",
-        "      - fonts",
-        "filters:",
-        "  - grid-cards.lua",
-        "---",
-        "",
-    ]
-
-    for i, item in enumerate(items):
-        idx = i + 1
-        summary = enforce_sentence_limit(item["summary"], max_sentences(idx))
-        source_links = format_source_links(item["sources"])
-        paragraph = f"{summary} {source_links}" if source_links else summary
-
-        if idx == 1:
-            lines.append(":::{.hero}")
-            lines.append(f"#### {item['category']}")
-            lines.append(f"# {item['headline']}")
-            lines.append("")
-            lines.append(paragraph)
-            lines.append(":::")
-        else:
-            lines.append(":::{.card}")
-            lines.append(f"#### {item['category']}")
-            lines.append(f"## {item['headline']}")
-            lines.append("")
-            lines.append(paragraph)
-            lines.append(":::")
-
-        lines.append("")
-
-    return "\n".join(lines)
+def find_input(prefix: str) -> Path:
+    """Find the most recent input file matching `prefix*.json` in the project root."""
+    matches = sorted(glob.glob(str(ROOT / f"{prefix}*.json")))
+    if not matches:
+        raise FileNotFoundError(f"No file matches {prefix}*.json in {ROOT}")
+    return Path(matches[-1])
 
 
-def main():
-    input_file = "perplexity.md"
-    output_file = "perplexity-brief.qmd"
+def _date_from_filename(path: Path) -> str:
+    m = re.search(r"(\d{4})(\d{2})(\d{2})", path.name)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    return date.today().isoformat()
 
-    with open(input_file) as f:
-        content = f.read()
 
-    # Split on ### headings — each item starts with ### **...**
-    # Keep the delimiter with the chunk that follows it
-    chunks = re.split(r"(?=^### \*\*)", content, flags=re.MULTILINE)
+def run_pipeline(inputs: dict, out_dir: Path, brief_date: str | None = None) -> None:
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    items = []
-    for chunk in chunks:
-        chunk = chunk.strip()
-        if not chunk or not chunk.startswith("### **"):
-            continue
-        item = parse_item(chunk)
-        if item["headline"]:
-            items.append(item)
+    p1 = load_news_section(inputs["p1"], top_n=9)
+    p2 = load_news_section(inputs["p2"], top_n=9)
+    p3 = load_news_section(inputs["p3"], top_n=9)
+    p4 = load_events_section(inputs["p4"])
 
-    qmd = generate_qmd(items)
+    (out_dir / "p1.json").write_text(json.dumps(p1, indent=2))
+    (out_dir / "p2.json").write_text(json.dumps(p2, indent=2))
+    (out_dir / "p3.json").write_text(json.dumps(p3, indent=2))
+    (out_dir / "p4.json").write_text(json.dumps(p4, indent=2))
 
-    with open(output_file, "w") as f:
-        f.write(qmd)
+    if brief_date is None:
+        brief_date = _date_from_filename(Path(inputs["p1"]))
 
-    print(f"Parsed {len(items)} items -> {output_file}")
+    meta = {"date": brief_date, "topics": list(STATIC_TOPICS)}
+    (out_dir / "brief-meta.json").write_text(json.dumps(meta, indent=2))
+
+
+def main() -> int:
+    inputs = {
+        "p1": find_input("p1"),
+        "p2": find_input("p2"),
+        "p3": find_input("p3"),
+        "p4": find_input("p4"),
+    }
+    run_pipeline(inputs, ASSETS)
+    print(f"[parse-briefing] staged 4 files → {ASSETS}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
