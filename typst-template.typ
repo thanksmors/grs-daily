@@ -186,8 +186,10 @@
     weight:   600,
   )[#upper(label)]
 
+  let events = source.events_and_opportunities
+
   table(
-    columns: (20%, 42%, 10%, 18%, 10%),
+    columns: (5%, 11%, 22%, 43%, 19%),
     inset:   (x: 6pt, y: 6pt),
     align:   (left + top, left + top, left + top, left + top, left + top),
     stroke: (x, y) => (
@@ -196,26 +198,34 @@
       left:   none,
       right:  none,
     ),
+    header-cell("#"),
+    header-cell("Date"),
     header-cell("Event"),
     header-cell("Description"),
-    header-cell("Date"),
     header-cell("Location"),
-    header-cell("Link"),
-    ..source.events_and_opportunities.map(ev => (
-      text(size: brand.size-table-name, weight: 700)[#ev.name],
-      text(size: brand.size-table-body)[#ev.summary],
+    ..events.enumerate().map(((i, ev)) => (
+      text(
+        size:     brand.size-mono,
+        font:     brand.font-mono,
+        fill:     brand.muted,
+      )[#{ i + 1 }],
       text(
         size:     8pt,
         font:     brand.font-mono,
         fill:     brand.ink,
       )[#format-pubdate(ev.event_date)],
+      block[
+        #text(size: brand.size-table-name, weight: 700)[#ev.name]
+        #v(2pt)
+        #text(
+          size:     brand.size-mono,
+          font:     brand.font-mono,
+          fill:     brand.muted,
+          tracking: 0.05em,
+        )[#link(ev.link)[#upper(extract-domain(ev.link)) + " ↗"]]
+      ],
+      text(size: brand.size-table-body)[#ev.summary],
       text(size: brand.size-table-loc)[#ev.location],
-      text(
-        size:     brand.size-mono,
-        font:     brand.font-mono,
-        fill:     brand.muted,
-        tracking: 0.05em,
-      )[#upper(extract-domain(ev.link)) + " ↗"],
     )).flatten()
   )
 }
