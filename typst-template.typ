@@ -1,33 +1,8 @@
 // ============================================================
-// MORNING INTELLIGENCE — Editorial Minimalist Briefing
+// MORNING INTELLIGENCE — Editorial Minimalist Briefing (main)
 // ============================================================
 
-#let brand = (
-  ink:        rgb("#111111"),
-  paper:      rgb("#ffffff"),
-  // Darkened secondary palette for CEO accessibility (was #787774 / #C8C8C8)
-  muted:      rgb("#363634"),
-  hairline:   rgb("#5A5A58"),
-  rule:       rgb("#111111"),
-  subcard:    rgb("#FBFBFA"),
-
-  font-serif: ("Newsreader 16pt", "Newsreader", "Source Serif 4", "Georgia"),
-  font-sans:  ("Inter Display", "Inter", "Helvetica Neue"),
-  font-mono:  ("JetBrainsMono NF", "JetBrainsMono NFM", "JetBrains Mono", "SF Mono", "Menlo"),
-
-  size-body:        10.5pt,
-  size-headline:    12pt,
-  size-section:     22pt,
-  size-eyebrow-sec: 8pt,
-  size-sublabel:    7pt,
-  size-mono:        7pt,
-  size-table-body:  9pt,
-  size-table-name:  9.5pt,
-  size-table-loc:   8.5pt,
-  size-running:     8pt,
-
-  margin: 1.0cm,
-)
+#import "typst-common.typ": *
 
 #let meta = json("assets/brief-meta.json")
 #let p1   = json("assets/p1.json")
@@ -35,129 +10,20 @@
 #let p3   = json("assets/p3.json")
 #let p4   = json("assets/p4.json")
 
-// Extract a short domain label from a URL: https://www.cnbc.com/x/y → "CNBC"
-#let extract-domain(url) = {
-  let s = url
-  s = s.replace("https://", "").replace("http://", "")
-  s = s.replace("www.", "")
-  let host = s.split("/").at(0)
-  let parts = host.split(".")
-  // Drop trailing TLDs like ".com", ".org", ".net", ".com.ph"
-  let kept = parts.filter(p => p not in ("com", "org", "net", "edu", "gov", "co", "io", "ai", "ph", "sg", "vn", "hk", "jp"))
-  if kept.len() == 0 { upper(parts.at(0)) } else { upper(kept.at(-1)) }
-}
+// ── NEWS SECTION (dynamic overflow) ───────────────────────────
 
-#let format-pubdate(iso) = {
-  // "2026-04-13" → "2026·04·13"
-  iso.replace("-", "·")
-}
+#let render-news-section(num, source) = context {
+  let (fitted, overflow) = compute-layout(num, source)
 
-#let pad2(n) = if n < 10 { "0" + str(n) } else { str(n) }
-
-// Group news items by category in stable rank order, splitting groups > 4.
-// Returns: array of (category: str, items: array) where each items array ≤ 4.
-#let group-by-category(items, max-per-group: 4) = {
-  let order = ()
-  let buckets = (:)
-  for it in items {
-    let cat = it.category
-    if cat not in buckets {
-      order.push(cat)
-      buckets.insert(cat, ())
-    }
-    buckets.at(cat).push(it)
-  }
-  let result = ()
-  for c in order {
-    let all = buckets.at(c)
-    let i = 0
-    while i < all.len() {
-      let chunk = all.slice(i, calc.min(i + max-per-group, all.len()))
-      result.push((category: c, items: chunk))
-      i += max-per-group
-    }
-  }
-  result
-}
-
-#let render-news-item(item) = block(breakable: false, below: 7pt)[
-  #text(
-    size:     brand.size-headline,
-    font:     brand.font-serif,
-    weight:   700,
-    tracking: -0.01em,
-    fill:     brand.ink,
-  )[#item.headline]
-  #v(2pt)
-  #text(size: brand.size-body, fill: brand.ink)[#item.summary]
-  #v(3pt)
-  #text(
-    size:     brand.size-mono,
-    font:     brand.font-mono,
-    fill:     brand.muted,
-    tracking: 0.05em,
-  )[
-    #upper(format-pubdate(item.published_date))
-    #h(0.5em)
-    #text(fill: brand.hairline)[|]
-    #h(0.5em)
-    #item.sources.map(u => link(u)[#upper(extract-domain(u)) + " ↗"]).join("  ")
-  ]
-]
-
-#let render-subcard(group) = block(
-  breakable: false,
-  width:     100%,
-  fill:      brand.subcard,
-  stroke:    0.5pt + brand.hairline,
-  radius:    2pt,
-  inset:     8pt,
-  below:     10pt,
-)[
-  #block(
-    below: 6pt,
-    stroke: (bottom: 0.5pt + brand.hairline),
-    inset:  (bottom: 4pt),
-  )[
-    #text(
-      size:     brand.size-sublabel,
-      font:     brand.font-sans,
-      fill:     brand.muted,
-      tracking: 0.16em,
-      weight:   600,
-    )[#upper(group.category)]
-  ]
-  #for it in group.items {
-    render-news-item(it)
-  }
-]
-
-#let render-news-section(num, source) = {
-  text(
-    size:     brand.size-eyebrow-sec,
-    font:     brand.font-sans,
-    fill:     brand.muted,
-    tracking: 0.18em,
-  )[#upper("Section " + pad2(num))]
-  v(2pt)
-  text(
-    size:     brand.size-section,
-    font:     brand.font-serif,
-    weight:   700,
-    tracking: -0.02em,
-    fill:     brand.ink,
-  )[#source.digest_section]
-  v(3pt)
-  line(length: 100%, stroke: 1.5pt + brand.rule)
-  v(8pt)
-  let groups = group-by-category(source.news_items)
-  columns(3, gutter: 14pt)[
-    #for g in groups {
+  section-header-content(num, source)
+  columns(3, gutter: col-gutter)[
+    #for g in fitted {
       render-subcard(g)
     }
   ]
-  v(0.6cm)
 }
+
+// ── EVENTS TABLE ──────────────────────────────────────────────
 
 #let render-events-table(num, source) = {
   text(
@@ -222,7 +88,7 @@
           font:     brand.font-mono,
           fill:     brand.muted,
           tracking: 0.05em,
-        )[#link(ev.link)[#upper(extract-domain(ev.link)) + " ↗"]]
+        )[#link(ev.link)[#upper(extract-domain(ev.link)) ↗]]
       ],
       text(size: brand.size-table-body)[#ev.summary],
       text(size: brand.size-table-loc)[#ev.location],
@@ -231,10 +97,11 @@
 }
 
 // ── PAGE SETUP ────────────────────────────────────────────────
+
 #set page(
   paper:  "a4",
   fill:   brand.paper,
-  margin: (top: brand.margin + 0.5cm, bottom: brand.margin + 0.5cm, left: brand.margin, right: brand.margin),
+  margin: (top: m-top, bottom: m-bot, left: m-left, right: m-right),
   numbering: none,
 )
 
@@ -252,6 +119,7 @@
 )
 
 // ── RUNNING HEADER ────────────────────────────────────────────
+
 #set page(
   header: context {
     let page-num = counter(page).get().at(0)
@@ -301,9 +169,12 @@
 // ── DOCUMENT ───────────────────────────────────────────────────
 
 #render-news-section(1, p2)
-#render-news-section(2, p3)
+#pagebreak()
 
+#render-news-section(2, p3)
 #pagebreak()
 
 #render-news-section(3, p1)
+#pagebreak()
+
 #render-events-table(4, p4)
