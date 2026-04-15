@@ -25,7 +25,7 @@
   font:    brand.font-serif,
   size:    brand.size-body,
   fill:    brand.ink,
-  weight:  400,
+  weight:  300,
 )
 
 #set par(

@@ -10,20 +10,20 @@
   rule:       rgb("#111111"),
   subcard:    rgb("#FBFBFA"),
 
-  font-serif: ("Newsreader 16pt", "Newsreader", "Source Serif 4", "Georgia"),
+  font-serif: ("Poppins", "Inter", "Helvetica Neue"),
   font-sans:  ("Inter Display", "Inter", "Helvetica Neue"),
   font-mono:  ("JetBrainsMono NF", "JetBrainsMono NFM", "JetBrains Mono", "SF Mono", "Menlo"),
 
-  size-body:        10.5pt,
-  size-headline:    12pt,
-  size-section:     22pt,
-  size-eyebrow-sec: 8pt,
-  size-sublabel:    7pt,
-  size-mono:        7pt,
-  size-table-body:  9pt,
-  size-table-name:  9.5pt,
-  size-table-loc:   8.5pt,
-  size-running:     8pt,
+  size-body:        9.5pt,
+  size-headline:    11pt,
+  size-section:     15pt,
+  size-eyebrow-sec: 7pt,
+  size-sublabel:    6pt,
+  size-mono:        6pt,
+  size-table-body:  8pt,
+  size-table-name:  8.5pt,
+  size-table-loc:   7.5pt,
+  size-running:     7pt,
 
   margin: 1.0cm,
 )
@@ -45,6 +45,25 @@
 // Approximate running-header height (text + spacing + rule)
 #let running-h = 22pt
 
+// Convert **bold** markdown in a string to Typst [*bold*] syntax.
+// Splits on ** markers, wraps alternating segments in [*...*].
+#let highlight-text(s) = {
+  let parts = s.split("**")
+  let is-bold = false
+  let result = ()
+  for p in parts {
+    if p != "" {
+      if is-bold {
+        result.push(strong(p))
+      } else {
+        result.push(p)
+      }
+    }
+    is-bold = not is-bold
+  }
+  result.join("")
+}
+
 // ── HELPERS ────────────────────────────────────────────────────
 
 #let extract-domain(url) = {
@@ -63,8 +82,8 @@
 
 #let pad2(n) = if n < 10 { "0" + str(n) } else { str(n) }
 
-// Group news items by category in stable rank order, splitting groups > 4.
-#let group-by-category(items, max-per-group: 4) = {
+// Group news items by category in stable rank order, splitting groups > 3.
+#let group-by-category(items, max-per-group: 3) = {
   let order = ()
   let buckets = (:)
   for it in items {
@@ -88,58 +107,31 @@
   result
 }
 
-// Sort subcard groups in alternating order:
-// longest, shortest, 2nd-longest, 2nd-shortest, …
-#let alternating-sort(groups) = {
+// Sort subcard groups in best-fit decreasing order (largest first).
+// Best-fit packing will place each group in the column with most remaining space.
+#let best-fit-sort(groups) = {
   let sorted = groups.sorted(key: g => g.items.len())
-  let result = ()
-  let lo = 0
-  let hi = sorted.len() - 1
-  while hi >= lo {
-    result.push(sorted.at(hi))
-    hi -= 1
-    if hi >= lo {
-      result.push(sorted.at(lo))
-      lo += 1
-    }
-  }
-  result
+  sorted.rev()
 }
 
 // ── SECTION HEADER (shared for measurement) ───────────────────
 
 #let section-header-content(num, source) = block(width: content-w)[
   #text(
-    size:     brand.size-eyebrow-sec,
-    font:     brand.font-sans,
-    fill:     brand.muted,
-    tracking: 0.18em,
-  )[#upper("Section " + pad2(num))]
-  #v(2pt)
-  #text(
     size:     brand.size-section,
     font:     brand.font-serif,
-    weight:   700,
+    weight:   500,
     tracking: -0.02em,
     fill:     brand.ink,
   )[#source.digest_section]
-  #v(3pt)
-  #line(length: 100%, stroke: 1.5pt + brand.rule)
-  #v(8pt)
+  #v(6pt)
 ]
 
 // ── RENDERING ──────────────────────────────────────────────────
 
 #let render-news-item(item) = block(breakable: false, below: 7pt)[
-  #text(
-    size:     brand.size-headline,
-    font:     brand.font-serif,
-    weight:   700,
-    tracking: -0.01em,
-    fill:     brand.ink,
-  )[#item.headline]
-  #v(2pt)
-  #text(size: brand.size-body, fill: brand.ink)[#item.summary]
+  #v(0pt)
+  #text(size: brand.size-body, fill: brand.ink)[#highlight-text(item.summary)]
   #v(3pt)
   #text(
     size:     brand.size-mono,
@@ -174,7 +166,7 @@
       font:     brand.font-sans,
       fill:     brand.muted,
       tracking: 0.16em,
-      weight:   600,
+      weight:   400,
     )[#upper(group.category)]
   ]
   #for it in group.items {
@@ -190,29 +182,31 @@
   measure(block(width: col-w, render-subcard(group))).height + 10pt  // +10pt for below spacing
 }
 
-// Pack subcard groups into 3 columns using sequential fill
-// (matching Typst's columns() flow: col 1 → col 2 → col 3).
+// Pack subcard groups into 3 columns using best-fit decreasing.
+// Tracks each column's used height independently; places each group
+// in the column with the most remaining space that fits it.
 // Returns (fitted, overflow) arrays.
-#let pack-groups(groups, avail-h) = {
-  let col = 0
-  let col-used = 0pt
+#let pack-groups-best-fit(groups, avail-h) = {
+  let col-heights = (0pt, 0pt, 0pt)  // 3 columns: used height per column
   let fitted = ()
   let overflow = ()
   for g in groups {
-    let h = measure-subcard(g) + 2pt  // safety margin for measurement drift
-    if col-used + h <= avail-h {
-      fitted.push(g)
-      col-used += h
-    } else {
-      // Move to next column
-      col += 1
-      col-used = 0pt
-      if col < 3 and h <= avail-h {
-        fitted.push(g)
-        col-used = h
-      } else {
-        overflow.push(g)
+    let h = measure-subcard(g) + 2pt  // safety margin
+    // Find column with most remaining space that fits this group
+    let best-col = none
+    let best-rem = 0pt
+    for (i, used) in col-heights.enumerate() {
+      let rem = avail-h - used
+      if rem >= h and rem > best-rem {
+        best-col = i
+        best-rem = rem
       }
+    }
+    if best-col != none {
+      fitted.push(g)
+      col-heights.at(best-col) += h
+    } else {
+      overflow.push(g)
     }
   }
   (fitted, overflow)
@@ -227,6 +221,6 @@
   let avail-h = content-h - running-h - header-h - 80pt
 
   let groups = group-by-category(source.news_items)
-  groups = alternating-sort(groups)
-  pack-groups(groups, avail-h)
+  groups = best-fit-sort(groups)
+  pack-groups-best-fit(groups, avail-h)
 }

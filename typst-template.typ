@@ -27,29 +27,20 @@
 
 #let render-events-table(num, source) = {
   text(
-    size:     brand.size-eyebrow-sec,
-    font:     brand.font-sans,
-    fill:     brand.muted,
-    tracking: 0.18em,
-  )[#upper("Section " + pad2(num))]
-  v(2pt)
-  text(
     size:     brand.size-section,
     font:     brand.font-serif,
-    weight:   700,
+    weight:   500,
     tracking: -0.02em,
     fill:     brand.ink,
   )[#source.digest_section]
-  v(3pt)
-  line(length: 100%, stroke: 1.5pt + brand.rule)
-  v(8pt)
+  v(6pt)
 
   let header-cell(label) = text(
     size:     7pt,
     font:     brand.font-sans,
     fill:     brand.muted,
     tracking: 0.16em,
-    weight:   600,
+    weight:   400,
   )[#upper(label)]
 
   let events = source.events_and_opportunities
@@ -81,7 +72,7 @@
         fill:     brand.ink,
       )[#format-pubdate(ev.event_date)],
       block[
-        #text(size: brand.size-table-name, weight: 700)[#ev.name]
+        #text(size: brand.size-table-name, weight: 500)[#ev.name]
         #v(2pt)
         #text(
           size:     brand.size-mono,
@@ -109,7 +100,7 @@
   font:    brand.font-serif,
   size:    brand.size-body,
   fill:    brand.ink,
-  weight:  400,
+  weight:  300,
 )
 
 #set par(
@@ -122,47 +113,26 @@
 
 #set page(
   header: context {
-    let page-num = counter(page).get().at(0)
-    grid(
-      columns: (1fr, auto, 1fr),
-      align: (left + bottom, center + bottom, right + bottom),
-      text(
-        size: brand.size-running,
-        font: brand.font-sans,
-        fill: brand.muted,
-        tracking: 0.18em,
-      )[#upper(meta.date + "  ·  Oak Drive Ventures")],
-      text(
-        size: 10pt,
-        font: brand.font-serif,
-        weight: 700,
-        fill: brand.ink,
-      )[Morning Intelligence],
-      text(
-        size: brand.size-running,
-        font: brand.font-sans,
-        fill: brand.muted,
-        tracking: 0.18em,
-      )[#upper("Page " + str(page-num))],
-    )
+    text(
+      size: brand.size-running,
+      font: brand.font-sans,
+      fill: brand.muted,
+      tracking: 0.18em,
+    )[#upper(meta.date + "  ·  MORNING INTELLIGENCE BRIEFING")]
     v(2pt)
     line(length: 100%, stroke: 0.5pt + brand.hairline)
   },
   footer: context {
-    let page-num    = counter(page).get().at(0)
-    let total-pages = counter(page).final().at(0)
-    if page-num == total-pages {
-      line(length: 100%, stroke: 0.5pt + brand.hairline)
-      v(2pt)
-      align(right)[
-        #text(
-          size: 7pt,
-          font: brand.font-mono,
-          fill: brand.muted,
-          tracking: 0.16em,
-        )[#upper("Powered by Opus & Perplexity")]
-      ]
-    }
+    line(length: 100%, stroke: 0.5pt + brand.hairline)
+    v(2pt)
+    align(right)[
+      #text(
+        size: 7pt,
+        font: brand.font-mono,
+        fill: brand.muted,
+        tracking: 0.16em,
+      )[#upper("Powered by Claude & Perplexity")]
+    ]
   },
 )
 
