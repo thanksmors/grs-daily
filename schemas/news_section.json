@@ -7,8 +7,8 @@
     "digest_section": {"type": "string", "minLength": 1},
     "news_items": {
       "type": "array",
-      "minItems": 10,
-      "maxItems": 15,
+      "minItems": 15,
+      "maxItems": 35,
       "items": {
         "type": "object",
         "required": ["rank", "published_date", "headline", "category", "summary", "sources"],

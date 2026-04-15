@@ -25,7 +25,7 @@ def test_news_schema_accepts_valid_payload():
                 "summary": "First sentence. Second sentence.",
                 "sources": ["https://example.com/a"],
             }
-            for i in range(1, 13)
+            for i in range(1, 21)
         ],
     }
     Draft202012Validator(schema).validate(payload)
@@ -53,7 +53,7 @@ def test_news_schema_rejects_missing_sources():
         "news_items": [
             {"rank": i, "published_date": "2026-04-14", "headline": "H",
              "category": "C", "summary": "S.", "sources": []}
-            for i in range(1, 13)
+            for i in range(1, 21)
         ],
     }
     with pytest.raises(ValidationError):

@@ -30,7 +30,7 @@ SCHEMAS = ROOT / "schemas"
 PPLX_URL = "https://api.perplexity.ai/chat/completions"
 MODEL = "sonar-pro"
 TEMPERATURE = 0.2
-MAX_TOKENS = 4000
+MAX_TOKENS = 10000
 MAX_RETRIES = 3
 BACKOFF_SECONDS = (2, 6, 18)
 

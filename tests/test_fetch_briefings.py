@@ -84,7 +84,7 @@ def test_validate_payload_news_ok():
         "news_items": [
             {"rank": i, "published_date": "2026-04-14", "headline": "H",
              "category": "C", "summary": "A. B.",
-             "sources": ["https://e.com"]} for i in range(1, 13)
+             "sources": ["https://e.com"]} for i in range(1, 21)
         ],
     }
     # Should not raise.
