@@ -12,6 +12,7 @@ Improve briefing quality in four ways, without changing the v1 API-fetch pipelin
 2. **YouTube source filter** — remove YouTube URLs whose channel has fewer than 500,000 subscribers. Keep items that still have ≥1 source after filtering.
 3. **Jaccard dedup** — merge near-duplicate items within the same section category (threshold 0.2 on headline+summary tokens). Preserve discarded item sources as additional sources on the kept item.
 4. **Gemini rewrite** — rewrite each p1/p2/p3 news summary with `gemini-3-flash-preview` for tighter prose and `**markdown bold**` on the most significant phrases/numbers/entities.
+5. **Cross-day dedup** — within a 7-day sliding window, drop today's news items we've already run (by Jaccard match). Items whose `published_date` is newer than the historical match are treated as *updates* and kept.
 
 ## Scope
 
@@ -28,7 +29,6 @@ Out of scope:
 - Changes to Perplexity prompts (bolding is now Gemini's job, rules stay the same).
 - Cross-section dedup.
 - Events (p4) rewrite.
-- Cross-day dedup (merging today's story with yesterday's).
 - Domain allow/blocklists (still deferred from v1).
 
 ## Architecture
@@ -46,7 +46,7 @@ typst compile              →  briefing.pdf
 Stage responsibilities:
 
 - **fetch-briefings.py** — unchanged from v1.
-- **filter-briefings.py** — per-section: for p1/p2/p3 apply YT filter then Jaccard dedup; for p4 passthrough. Writes one file per section into `filtered/`, plus an entry to `run.log`.
+- **filter-briefings.py** — per-section: for p1/p2/p3 apply YT filter → intra-day Jaccard dedup → cross-day Jaccard dedup; for p4 passthrough. Writes one file per section into `filtered/`, plus an entry to `run.log`.
 - **parse-briefing.py** (modified) — reads `filtered/`, runs Gemini rewrite on p1/p2/p3 `summary` fields (parallel `asyncio.gather`), applies existing sanitize/sort/past-event-filter, writes `staged/` + `brief-meta.json` + appends to `run.log`.
 
 `headline` stays in the JSON end-to-end — used by Jaccard tokenization, not rendered by the new template.
@@ -120,6 +120,35 @@ Final list is the un-discarded items, re-ranked 1..N in original rank order.
 [filter] 2026-04-16 p2 merged item 7 'BSP pauses rate cycle' (2026-04-12)
          into item 3 'BSP holds rates at 6.0%' (2026-04-14) jaccard=0.34,
          sources merged (2→4)
+```
+
+## Cross-day dedup
+
+**Scope.** Only p1/p2/p3. Runs in `filter-briefings.py` **after** intra-day Jaccard dedup.
+
+**Data source.** Walk historical `briefings/*/<YYYY-MM-DD>/staged/p{1,2,3}.json` files for the 6 days preceding today. Missing days are silently skipped (the user may not have run every day).
+
+**Tokenization.** Same function as intra-day Jaccard (lowercase, strip bold markers & punctuation, split, drop stopwords, drop length-1).
+
+**Comparison.** For each surviving item in today's filtered p1/p2/p3 (same section only — don't compare p1 today against p2 historical):
+- For each historical item in the last 6 days of the same section:
+  - Compute Jaccard on the token sets.
+  - If `jaccard >= 0.2`:
+    - If today's `published_date` > historical's → treat as an update; keep today's. Break out of historical loop for this item.
+    - Else (today's pub_date `<=` historical's) → drop today's item. Log and stop comparing.
+
+**No source merging cross-day.** Past PDFs are immutable. If today's item is dropped, the historical PDF already contains the story. If today's item is kept (update), its sources stay as-is.
+
+**Why no SQLite.** 7 days × 3 sections × ~12 items = ~250 items. In-memory scan is microseconds. No DB schema, no migrations, no new files to maintain — the staged JSON already on disk is the source of truth.
+
+**Logging.**
+```
+[filter] cross-day p2 item 9 'BSP holds rates at 6.0%' (pub 2026-04-13)
+         dropped — matches 2026-04-14/staged/p2.json item 3 (jaccard=0.81,
+         same pub_date)
+[filter] cross-day p1 item 4 'BSP signals 25bp cut' (pub 2026-04-16)
+         kept as update — matches 2026-04-14/staged/p1.json item 2
+         (jaccard=0.28, newer by 2 days)
 ```
 
 ## Gemini rewrite
@@ -264,12 +293,12 @@ Design principle: **never block the briefing on a post-fetch failure.** The brie
 - Unit tests for Jaccard merge rule (newer wins, tiebreak by rank, source union).
 - Mocked unit tests for Gemini rewrite (httpx MockTransport on the Google endpoint, or mock the SDK): happy path, single-item failure keeps original, all-fail produces original-summary output.
 - Mocked unit tests for YT filter: removes single low-sub source, drops item when all sources fail, keeps source on 403.
+- Unit tests for cross-day dedup: historical match with older pub_date → dropped; historical match with same pub_date → dropped; historical match with newer today pub_date → kept as update; no historical match → kept; missing historical days silently skipped.
 - End-to-end test (extends existing `test_e2e_no_network.py`): mocks Perplexity + YouTube + Gemini and asserts `staged/` contents match expectations.
 
 ## Open questions deferred to follow-up
 
 - Domain allow/blocklists (still deferred from v1).
 - Cross-section dedup.
-- Cross-day dedup.
 - Whether to cron daily.
 - Whether to switch Gemini model once `gemini-3-flash-preview` graduates to GA (track release notes).
