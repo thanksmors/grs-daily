@@ -135,3 +135,24 @@ def test_sanitize_preserves_non_numeric_brackets():
     pb = _load_parser()
     out = pb.sanitize_string("Acme [Holdings] Inc.")
     assert out == "Acme [Holdings] Inc."
+
+
+def test_load_events_sanitizes_summary_citations(tmp_path):
+    fixture = {
+        "digest_section": "Events",
+        "events_and_opportunities": [
+            {
+                "rank": 1,
+                "name": "Example Expo",
+                "event_date": "2099-01-01",
+                "location": "Manila",
+                "summary": "Key event drives exports.[1]",
+                "link": "https://example.com",
+            }
+        ],
+    }
+    p = tmp_path / "p4.json"
+    p.write_text(json.dumps(fixture))
+    pb = _load_parser()
+    out = pb.load_events_section(p, brief_date="2026-01-01")
+    assert out["events_and_opportunities"][0]["summary"] == "Key event drives exports."

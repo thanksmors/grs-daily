@@ -70,6 +70,14 @@ def _sanitize_news_item(item: dict) -> dict:
     return out
 
 
+def _sanitize_event(ev: dict) -> dict:
+    out = dict(ev)
+    for field in ("name", "summary", "location"):
+        if field in out:
+            out[field] = sanitize_string(out[field])
+    return out
+
+
 def load_news_section(path: Path) -> dict:
     raw = json.loads(Path(path).read_text())
     items = sorted(raw.get("news_items", []), key=lambda x: x.get("rank", 9999))
@@ -90,6 +98,7 @@ def load_events_section(path: Path, brief_date: str | None = None) -> dict:
         events = [e for e in events if e.get("event_date", "") >= brief_date]
     # Sort ascending (earliest first)
     events.sort(key=lambda e: e.get("event_date", ""))
+    events = [_sanitize_event(e) for e in events]
     return {
         "digest_section": sanitize_string(raw.get("digest_section", "")),
         "events_and_opportunities": events,
