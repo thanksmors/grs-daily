@@ -111,3 +111,27 @@ def test_cli_reads_filtered_writes_staged_with_no_rewrite(tmp_path, monkeypatch)
     staged = briefings / "2026-04" / "2026-04-14" / "staged"
     for name in ("p1.json", "p2.json", "p3.json", "p4.json", "brief-meta.json"):
         assert (staged / name).exists(), f"missing {name}"
+
+
+def test_sanitize_strips_single_citation_marker():
+    pb = _load_parser()
+    out = pb.sanitize_string("Lorem ipsum.[1]")
+    assert out == "Lorem ipsum."
+
+
+def test_sanitize_strips_multi_citation_marker():
+    pb = _load_parser()
+    out = pb.sanitize_string("Claim here.[1, 3]")
+    assert out == "Claim here."
+
+
+def test_sanitize_strips_midstring_citation_marker():
+    pb = _load_parser()
+    out = pb.sanitize_string("Foo[2] bar.")
+    assert out == "Foo bar."
+
+
+def test_sanitize_preserves_non_numeric_brackets():
+    pb = _load_parser()
+    out = pb.sanitize_string("Acme [Holdings] Inc.")
+    assert out == "Acme [Holdings] Inc."

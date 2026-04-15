@@ -32,6 +32,10 @@ STATIC_TOPICS = [
 # a connector ("&" or "and") and surrounding whitespace.
 _BLIND_SPOT_RE = re.compile(r"\s*(?:&|and)?\s*blind\s+spots?", re.IGNORECASE)
 
+# Match Perplexity-style citation markers like "[1]" or "[1, 3, 5]".
+# Consume a leading space (if any) so we don't leave " ." artifacts.
+_CITATION_RE = re.compile(r"\s*\[\d+(?:,\s*\d+)*\]")
+
 
 def sanitize_string(s: str) -> str:
     """Strip 'blind spot(s)' tokens from a user-visible string.
@@ -43,6 +47,8 @@ def sanitize_string(s: str) -> str:
         return s
     if re.fullmatch(r"\s*blind\s+spot\s+analysis\s*", s, re.IGNORECASE):
         return "Risk Watch"
+    # Strip citation markers before other branches so they can't skew regexes.
+    s = _CITATION_RE.sub("", s)
     # In compound digest sections, replace "& Blind Spots" with "& Risk Watch"
     # so the section doesn't lose its trailing category.
     if re.search(r"[,&]\s*blind\s+spots?\s*$", s, re.IGNORECASE):
@@ -52,6 +58,7 @@ def sanitize_string(s: str) -> str:
     cleaned = _BLIND_SPOT_RE.sub("", s).strip()
     cleaned = re.sub(r"\s+", " ", cleaned)
     cleaned = re.sub(r"\s*[,&]\s*$", "", cleaned)
+    cleaned = _CITATION_RE.sub("", cleaned)
     return cleaned
 
 
