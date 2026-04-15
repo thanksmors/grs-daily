@@ -107,13 +107,6 @@
   result
 }
 
-// Sort subcard groups in best-fit decreasing order (largest first).
-// Best-fit packing will place each group in the column with most remaining space.
-#let best-fit-sort(groups) = {
-  let sorted = groups.sorted(key: g => g.items.len())
-  sorted.rev()
-}
-
 // ── SECTION HEADER (shared for measurement) ───────────────────
 
 #let section-header-content(num, source) = block(width: content-w)[
@@ -182,33 +175,44 @@
   measure(block(width: col-w, render-subcard(group))).height + 10pt  // +10pt for below spacing
 }
 
-// Pack subcard groups into 3 columns using best-fit decreasing.
-// Tracks each column's used height independently; places each group
-// in the column with the most remaining space that fits it.
-// Returns (fitted, overflow) arrays.
-#let pack-groups-best-fit(groups, avail-h) = {
-  let col-heights = (0pt, 0pt, 0pt)  // 3 columns: used height per column
-  let fitted = ()
+// Pack subcard groups into 3 columns using Longest-Processing-Time (LPT).
+// 1. Measure every group's rendered height at col-w.
+// 2. Sort by height descending.
+// 3. For each group, place it in the column with the least used height
+//    that still has room; overflow if none fit.
+// Returns (fitted, overflow) where `fitted` is ordered column-by-column
+// (col 0 first, then col 1, then col 2) so Typst's columns(3) layout
+// matches the computed packing.
+#let pack-groups-lpt(groups, avail-h) = {
+  // 1. Measure each group once.
+  let measured = groups.map(g => (group: g, h: measure-subcard(g) + 2pt))
+
+  // 2. Sort by height descending.
+  let sorted = measured.sorted(key: m => m.h).rev()
+
+  // 3. LPT placement.
+  let col-heights = (0pt, 0pt, 0pt)
+  let col-groups = ((), (), ())
   let overflow = ()
-  for g in groups {
-    let h = measure-subcard(g) + 2pt  // safety margin
-    // Find column with most remaining space that fits this group
-    let best-col = none
-    let best-rem = 0pt
-    for (i, used) in col-heights.enumerate() {
-      let rem = avail-h - used
-      if rem >= h and rem > best-rem {
-        best-col = i
-        best-rem = rem
+  for m in sorted {
+    // Find column indices sorted by current used height ascending.
+    let idx = (0, 1, 2).sorted(key: i => col-heights.at(i))
+    let placed = false
+    for i in idx {
+      if col-heights.at(i) + m.h <= avail-h {
+        col-heights.at(i) += m.h
+        col-groups.at(i).push(m.group)
+        placed = true
+        break
       }
     }
-    if best-col != none {
-      fitted.push(g)
-      col-heights.at(best-col) += h
-    } else {
-      overflow.push(g)
+    if not placed {
+      overflow.push(m.group)
     }
   }
+
+  // Concatenate columns in order so Typst's columns(3) fills them as packed.
+  let fitted = col-groups.at(0) + col-groups.at(1) + col-groups.at(2)
   (fitted, overflow)
 }
 
@@ -221,6 +225,5 @@
   let avail-h = content-h - running-h - header-h - 80pt
 
   let groups = group-by-category(source.news_items)
-  groups = best-fit-sort(groups)
-  pack-groups-best-fit(groups, avail-h)
+  pack-groups-lpt(groups, avail-h)
 }
