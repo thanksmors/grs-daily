@@ -130,13 +130,71 @@ def _day_dir(briefings_root: Path, d: str) -> Path:
     return briefings_root / d[:7] / d
 
 
+def _apply_gemini_rewrite(inputs: dict, day: Path) -> None:
+    """Read p1/p2/p3 from `inputs`, rewrite summaries via Gemini, and write
+    the rewritten JSON back to the SAME input paths so run_pipeline picks them up.
+    """
+    import asyncio
+    import json as _json
+    import os as _os
+    import sys as _sys
+    import time as _time
+
+    if str(ROOT) not in _sys.path:
+        _sys.path.insert(0, str(ROOT))
+
+    from dotenv import load_dotenv
+    from lib.gemini import make_gemini_rewriter, rewrite_all_summaries
+
+    load_dotenv(ROOT / ".env")
+    api_key = _os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        _log_run(day, "[rewrite] skipped: GEMINI_API_KEY not set (use --no-rewrite to silence)")
+        print("[parse-briefing] WARN: GEMINI_API_KEY not set; skipping rewrite", file=_sys.stderr)
+        return
+
+    items_by_section: dict[str, list[dict]] = {}
+    raw_data: dict[str, dict] = {}
+    for sec in ("p1", "p2", "p3"):
+        data = _json.loads(Path(inputs[sec]).read_text())
+        raw_data[sec] = data
+        items_by_section[sec] = data.get("news_items") or []
+
+    rewriter = make_gemini_rewriter(api_key)
+    start = _time.monotonic()
+    updated, result = asyncio.run(rewrite_all_summaries(
+        items_by_section, rewriter, show_progress=True
+    ))
+    elapsed = _time.monotonic() - start
+
+    total = result.ok + result.failed
+    status = "ok" if result.failed == 0 else f"{result.ok}/{total} ok ({result.failed} WARN)"
+    _log_run(day, f"[rewrite] done: {result.ok}/{total} {status} lat={elapsed:.1f}s")
+    for w in result.warnings:
+        _log_run(day, f"[rewrite] WARN {w}")
+
+    for sec in ("p1", "p2", "p3"):
+        raw_data[sec]["news_items"] = updated[sec]
+        Path(inputs[sec]).write_text(_json.dumps(raw_data[sec], indent=2, ensure_ascii=False))
+
+
+def _log_run(day: Path, line: str) -> None:
+    from datetime import datetime as _dt
+    from zoneinfo import ZoneInfo as _Zi
+    ts = _dt.now(_Zi("Asia/Manila")).isoformat(timespec="seconds")
+    with (day / "run.log").open("a") as f:
+        f.write(f"{ts}  {line}\n")
+
+
 def main() -> int:
     import argparse
-    p = argparse.ArgumentParser(description="Stage raw briefing JSON for Typst")
+    p = argparse.ArgumentParser(description="Stage filtered briefing JSON for Typst (incl. Gemini rewrite)")
     p.add_argument("--date", type=str, default=None,
                    help="YYYY-MM-DD date folder to process. Defaults to today (Asia/Manila).")
     p.add_argument("--briefings-dir", type=Path, default=ROOT / "briefings",
                    help="Briefings root (default: ./briefings).")
+    p.add_argument("--no-rewrite", action="store_true",
+                   help="Skip Gemini rewrite; use original summaries as-is.")
     args = p.parse_args()
 
     if args.date:
@@ -147,14 +205,22 @@ def main() -> int:
         brief_date = datetime.now(ZoneInfo("Asia/Manila")).date().isoformat()
 
     day = _day_dir(args.briefings_dir, brief_date)
-    raw = day / "raw"
+    filtered = day / "filtered"
     staged = day / "staged"
 
-    inputs = {n: raw / f"{n}.json" for n in ("p1", "p2", "p3", "p4")}
+    inputs = {n: filtered / f"{n}.json" for n in ("p1", "p2", "p3", "p4")}
     for n, path in inputs.items():
         if not path.exists():
             print(f"ERROR: missing {path}", file=sys.stderr)
             return 2
+
+    # Apply Gemini rewrite on p1/p2/p3 unless --no-rewrite.
+    if not args.no_rewrite:
+        try:
+            _apply_gemini_rewrite(inputs, day)
+        except Exception as e:
+            print(f"[parse-briefing] WARN: Gemini rewrite wholly failed: {e}", file=sys.stderr)
+            _log_run(day, f"[rewrite] ERROR: {e}  — staged will use original summaries")
 
     run_pipeline(inputs, staged, brief_date=brief_date)
     print(f"[parse-briefing] staged 4 files + meta → {staged}")

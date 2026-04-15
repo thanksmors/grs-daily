@@ -47,13 +47,21 @@ def test_fetch_then_parse_produces_staged_files(tmp_path, monkeypatch):
         assert (day / "raw" / f"{n}.json").exists()
     assert (day / "run.log").exists()
 
-    # Now run parse-briefing.py via subprocess
+    # Simulate filter step: copy raw/ → filtered/ (filter-briefings.py needs
+    # a live YT API key; in the no-network smoke test we bypass it by copying).
+    filtered = day / "filtered"
+    filtered.mkdir(parents=True, exist_ok=True)
+    for n in ("p1", "p2", "p3", "p4"):
+        (filtered / f"{n}.json").write_text((day / "raw" / f"{n}.json").read_text())
+
+    # Now run parse-briefing.py via subprocess (--no-rewrite skips Gemini call)
     import subprocess
     result = subprocess.run(
         [
             sys.executable, str(ROOT / "parse-briefing.py"),
             "--date", "2026-04-15",
             "--briefings-dir", str(tmp_path),
+            "--no-rewrite",
         ],
         capture_output=True, text=True,
     )

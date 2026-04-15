@@ -85,15 +85,15 @@ def test_pipeline_writes_all_assets(tmp_path, monkeypatch):
     assert isinstance(meta["topics"], list) and len(meta["topics"]) > 0
 
 
-def test_cli_reads_raw_writes_staged_under_date_folder(tmp_path, monkeypatch):
+def test_cli_reads_filtered_writes_staged_with_no_rewrite(tmp_path, monkeypatch):
     import subprocess
 
     briefings = tmp_path / "briefings"
-    raw = briefings / "2026-04" / "2026-04-14" / "raw"
-    raw.mkdir(parents=True)
-    # Copy fixtures into raw/
+    filtered = briefings / "2026-04" / "2026-04-14" / "filtered"
+    filtered.mkdir(parents=True)
+    # Copy fixtures into filtered/ (not raw/ — parse now reads from filtered)
     for name in ("p1", "p2", "p3", "p4"):
-        (raw / f"{name}.json").write_text(
+        (filtered / f"{name}.json").write_text(
             (FIXTURES / f"{name}-test.json").read_text()
         )
 
@@ -102,6 +102,7 @@ def test_cli_reads_raw_writes_staged_under_date_folder(tmp_path, monkeypatch):
             "python3", str(ROOT / "parse-briefing.py"),
             "--date", "2026-04-14",
             "--briefings-dir", str(briefings),
+            "--no-rewrite",
         ],
         capture_output=True, text=True,
     )
