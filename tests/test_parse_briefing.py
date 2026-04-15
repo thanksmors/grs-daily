@@ -156,3 +156,45 @@ def test_load_events_sanitizes_summary_citations(tmp_path):
     pb = _load_parser()
     out = pb.load_events_section(p, brief_date="2026-01-01")
     assert out["events_and_opportunities"][0]["summary"] == "Key event drives exports."
+
+
+def test_score_threshold_drops_below_50():
+    pb = _load_parser()
+    items = [
+        {"category": "A", "summary": "x", "score": 49},
+        {"category": "A", "summary": "y", "score": 50},
+        {"category": "B", "summary": "z", "score": 80},
+    ]
+    out = pb._apply_score_threshold(items, threshold=50)
+    assert len(out) == 2
+    assert all(it["score"] >= 50 for it in out)
+
+
+def test_per_category_cap_keeps_top_3():
+    pb = _load_parser()
+    items = [
+        {"category": "A", "score": 90},
+        {"category": "A", "score": 80},
+        {"category": "A", "score": 70},
+        {"category": "A", "score": 60},
+        {"category": "A", "score": 55},
+        {"category": "B", "score": 85},
+    ]
+    out = pb._apply_per_category_cap(items, cap=3)
+    a_scores = sorted((it["score"] for it in out if it["category"] == "A"), reverse=True)
+    assert a_scores == [90, 80, 70]
+    assert any(it["category"] == "B" for it in out)
+
+
+def test_breadth_first_round_robin_ordering():
+    pb = _load_parser()
+    items = [
+        {"category": "A", "score": 90, "id": "a1"},
+        {"category": "A", "score": 80, "id": "a2"},
+        {"category": "B", "score": 85, "id": "b1"},
+        {"category": "B", "score": 60, "id": "b2"},
+        {"category": "C", "score": 70, "id": "c1"},
+    ]
+    out = pb._breadth_first_order(items)
+    assert [o["id"] for o in out[:3]] == ["a1", "b1", "c1"]
+    assert [o["id"] for o in out[3:]] == ["a2", "b2"]

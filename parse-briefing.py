@@ -78,6 +78,48 @@ def _sanitize_event(ev: dict) -> dict:
     return out
 
 
+def _apply_score_threshold(items: list[dict], threshold: int = 50) -> list[dict]:
+    """Drop items with score < threshold."""
+    return [it for it in items if int(it.get("score", 0)) >= threshold]
+
+
+def _apply_per_category_cap(items: list[dict], cap: int = 3) -> list[dict]:
+    """Within each category, keep only the top `cap` items by score.
+    Order of categories (and items within a kept category) preserves input order.
+    """
+    by_cat: dict[str, list[dict]] = {}
+    for it in items:
+        by_cat.setdefault(it.get("category", ""), []).append(it)
+    kept_ids: set[int] = set()
+    for cat, cat_items in by_cat.items():
+        top = sorted(cat_items, key=lambda x: int(x.get("score", 0)), reverse=True)[:cap]
+        for it in top:
+            kept_ids.add(id(it))
+    return [it for it in items if id(it) in kept_ids]
+
+
+def _breadth_first_order(items: list[dict]) -> list[dict]:
+    """Round-robin across categories by category's max score (desc).
+    Within a category, items are consumed in input order.
+    """
+    by_cat: dict[str, list[dict]] = {}
+    for it in items:
+        by_cat.setdefault(it.get("category", ""), []).append(it)
+
+    cat_order = sorted(
+        by_cat.keys(),
+        key=lambda c: max((int(x.get("score", 0)) for x in by_cat[c]), default=0),
+        reverse=True,
+    )
+
+    out: list[dict] = []
+    while any(by_cat[c] for c in cat_order):
+        for c in cat_order:
+            if by_cat[c]:
+                out.append(by_cat[c].pop(0))
+    return out
+
+
 def load_news_section(path: Path) -> dict:
     raw = json.loads(Path(path).read_text())
     items = sorted(raw.get("news_items", []), key=lambda x: x.get("rank", 9999))
