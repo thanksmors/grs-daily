@@ -98,6 +98,15 @@ def _apply_per_category_cap(items: list[dict], cap: int = 3) -> list[dict]:
     return [it for it in items if id(it) in kept_ids]
 
 
+def _strip_category_prefix(items: list[dict], prefix: str) -> list[dict]:
+    """Return copies of items with `prefix` stripped from the start of category."""
+    return [
+        {**it, "category": it["category"].removeprefix(prefix)}
+        if "category" in it else dict(it)
+        for it in items
+    ]
+
+
 def _breadth_first_order(items: list[dict]) -> list[dict]:
     """Round-robin across categories by category's max score (desc).
     Within a category, items are consumed in input order.
@@ -141,7 +150,7 @@ def load_events_section(path: Path, brief_date: str | None = None) -> dict:
     # Sort ascending (earliest first)
     events.sort(key=lambda e: e.get("event_date", ""))
     events = [_sanitize_event(e) for e in events]
-    events = events[:5]
+    events = events[:8]
     return {
         "digest_section": sanitize_string(raw.get("digest_section", "")),
         "events_and_opportunities": events,
@@ -172,6 +181,7 @@ def run_pipeline(inputs: dict, out_dir: Path, brief_date: str | None = None) -> 
 
     p1 = load_news_section(inputs["p1"])
     p2 = load_news_section(inputs["p2"])
+    p2["news_items"] = _strip_category_prefix(p2["news_items"], "Philippine ")
     p3 = load_news_section(inputs["p3"])
     p4 = load_events_section(inputs["p4"], brief_date=brief_date)
 
@@ -232,9 +242,9 @@ def _apply_gemini_score_and_filter(inputs: dict, day: Path) -> None:
             continue  # Leave original items in filtered/; no filter applied to this section.
 
         filtered = _apply_score_threshold(scored, threshold=50)
-        filtered = _apply_per_category_cap(filtered, cap=2)
+        filtered = _apply_per_category_cap(filtered, cap=3)
         filtered = _breadth_first_order(filtered)
-        filtered = filtered[:4]  # hard per-section cap; rest naturally overflow
+        filtered = filtered[:12]  # hard per-section cap; rest naturally overflow
 
         data["news_items"] = filtered
         Path(inputs[sec]).write_text(_json.dumps(data, indent=2, ensure_ascii=False))

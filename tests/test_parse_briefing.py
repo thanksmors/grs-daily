@@ -230,7 +230,7 @@ def test_gemini_failure_falls_back_to_raw(tmp_path, monkeypatch):
     assert roundtrip["news_items"][0]["summary"] == "s1"
 
 
-def test_events_truncated_to_five(tmp_path):
+def test_events_truncated_to_eight(tmp_path):
     pb = _load_parser()
     fixture = {
         "digest_section": "Events",
@@ -243,5 +243,25 @@ def test_events_truncated_to_five(tmp_path):
     p = tmp_path / "p4.json"
     p.write_text(json.dumps(fixture))
     out = pb.load_events_section(p, brief_date="2026-01-01")
-    assert len(out["events_and_opportunities"]) == 5
-    assert [e["name"] for e in out["events_and_opportunities"]] == [f"E{i}" for i in range(1, 6)]
+    assert len(out["events_and_opportunities"]) == 8
+    assert [e["name"] for e in out["events_and_opportunities"]] == [f"E{i}" for i in range(1, 9)]
+
+
+def test_strip_category_prefix_removes_prefix():
+    pb = _load_parser()
+    items = [
+        {"category": "Philippine Economy", "summary": "a"},
+        {"category": "Philippine Policy & Politics", "summary": "b"},
+        {"category": "Advertising", "summary": "c"},
+    ]
+    result = pb._strip_category_prefix(items, "Philippine ")
+    assert result[0]["category"] == "Economy"
+    assert result[1]["category"] == "Policy & Politics"
+    assert result[2]["category"] == "Advertising"  # unchanged — no prefix
+
+
+def test_strip_category_prefix_does_not_mutate_input():
+    pb = _load_parser()
+    items = [{"category": "Philippine Economy", "summary": "a"}]
+    pb._strip_category_prefix(items, "Philippine ")
+    assert items[0]["category"] == "Philippine Economy"
