@@ -19,7 +19,7 @@ All edits in `typst-common.typ`.
 ### Typography
 
 - `brand.size-body`: `8.5pt` → `8pt`
-- `brand.size-section`: `15pt` → `16pt`
+- `brand.size-section`: `15pt` → `12pt`
 
 ### Grouping
 

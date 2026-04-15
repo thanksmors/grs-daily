@@ -54,7 +54,7 @@ Change:
 ```
 to:
 ```typst
-  size-section:     16pt,
+  size-section:     12pt,
 ```
 
 - [ ] **Step 4: Do NOT commit yet** — typography and packing changes commit together after verification in Task 4.
@@ -215,7 +215,7 @@ Open `briefing.pdf`. For each of the three news pages (pages 1, 2, 3), confirm:
 
 - No category label appears more than twice on the page.
 - No column's content visibly runs past the footer area (indicating the reduced 30pt margin still leaves enough slack).
-- Section-header size feels right (16pt).
+- Section-header size feels right (12pt).
 - Body text size feels right (8pt).
 
 If content clips past the footer, change `- 30pt` to `- 50pt` in `compute-layout` and re-render before committing.
@@ -224,7 +224,7 @@ If content clips past the footer, change `- 30pt` to `- 50pt` in `compute-layout
 
 ```bash
 git -c user.email="itranario@oakdriveventures.com" -c user.name="Ian Tranario" add typst-common.typ
-git -c user.email="itranario@oakdriveventures.com" -c user.name="Ian Tranario" commit -m "feat(typst): denser packing (max-per-group 5, 30pt margin, per-category cap 2) + 8pt body/16pt headers"
+git -c user.email="itranario@oakdriveventures.com" -c user.name="Ian Tranario" commit -m "feat(typst): denser packing (max-per-group 5, 30pt margin, per-category cap 2) + 8pt body/12pt headers"
 ```
 
 Note: Tasks 1-3 intentionally defer their commits so the whole change ships in one reviewable patch — the four edits are interdependent (shrinking margin alone could cause clipping; enlarging groups alone may make spillover worse without the cap; typography tweaks are low-risk cosmetic and share the patch).
@@ -235,7 +235,7 @@ Note: Tasks 1-3 intentionally defer their commits so the whole change ships in o
 
 - **Spec coverage:**
   - size-body 8.5→8pt → Task 1.
-  - size-section 15→16pt → Task 1.
+  - size-section 15→12pt → Task 1.
   - max-per-group default 3→5 → Task 2.
   - 80pt→30pt margin → Task 2.
   - Per-category cap of 2 → Task 3.
