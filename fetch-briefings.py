@@ -79,8 +79,9 @@ def build_request(section: str, today: date) -> dict[str, Any]:
     elif section == "p4":
         system = _prompt("_system_events")
         schema = _load_schema("events_section.json")
-        after = (today - timedelta(days=180)).isoformat()
-        before = (today + timedelta(days=365)).isoformat()
+        # Perplexity requires MM/DD/YYYY for these filters (not ISO).
+        after = (today - timedelta(days=180)).strftime("%m/%d/%Y")
+        before = (today + timedelta(days=365)).strftime("%m/%d/%Y")
         base["search_after_date_filter"] = after
         base["search_before_date_filter"] = before
     else:

@@ -70,8 +70,8 @@ def test_build_request_p4_uses_date_range_filters_not_recency():
     fb = _load()
     req = fb.build_request("p4", today=date(2026, 4, 15))
     assert "search_recency_filter" not in req
-    assert req["search_after_date_filter"] == "2025-10-17"   # today - 180d
-    assert req["search_before_date_filter"] == "2027-04-15"  # today + 365d
+    assert req["search_after_date_filter"] == "10/17/2025"   # today - 180d, MM/DD/YYYY
+    assert req["search_before_date_filter"] == "04/15/2027"  # today + 365d, MM/DD/YYYY
     schema = req["response_format"]["json_schema"]["schema"]
     assert "events_and_opportunities" in schema["properties"]
     assert "events" in req["messages"][0]["content"].lower()
