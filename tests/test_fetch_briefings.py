@@ -41,3 +41,36 @@ def test_today_ph_returns_manila_date(monkeypatch):
     # Just assert it returns a `date` object; real TZ behavior is trusted to zoneinfo.
     d = fb.today_ph()
     assert isinstance(d, date)
+
+
+def test_build_request_p1_has_week_recency_and_news_schema():
+    fb = _load()
+    req = fb.build_request("p1", today=date(2026, 4, 15))
+    assert req["model"] == "sonar-pro"
+    assert req["search_recency_filter"] == "week"
+    assert req["response_format"]["type"] == "json_schema"
+    schema = req["response_format"]["json_schema"]["schema"]
+    assert "news_items" in schema["properties"]
+    assert req["messages"][0]["role"] == "system"
+    assert "analyst" in req["messages"][0]["content"].lower()
+    assert req["messages"][1]["role"] == "user"
+    assert "Global Macro" in req["messages"][1]["content"]
+    assert "web_search_options" not in req
+
+
+def test_build_request_p2_includes_ph_user_location():
+    fb = _load()
+    req = fb.build_request("p2", today=date(2026, 4, 15))
+    assert req["web_search_options"]["user_location"]["country"] == "PH"
+    assert req["search_recency_filter"] == "week"
+
+
+def test_build_request_p4_uses_date_range_filters_not_recency():
+    fb = _load()
+    req = fb.build_request("p4", today=date(2026, 4, 15))
+    assert "search_recency_filter" not in req
+    assert req["search_after_date_filter"] == "2025-10-17"   # today - 180d
+    assert req["search_before_date_filter"] == "2027-04-15"  # today + 365d
+    schema = req["response_format"]["json_schema"]["schema"]
+    assert "events_and_opportunities" in schema["properties"]
+    assert "events" in req["messages"][0]["content"].lower()

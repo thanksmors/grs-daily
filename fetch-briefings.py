@@ -50,6 +50,52 @@ def _read(path: Path) -> str:
     return path.read_text().strip()
 
 
+def _load_schema(name: str) -> dict[str, Any]:
+    return json.loads((SCHEMAS / name).read_text())
+
+
+def _prompt(name: str) -> str:
+    return _read(PROMPTS / f"{name}.md")
+
+
+def build_request(section: str, today: date) -> dict[str, Any]:
+    """Construct the Perplexity request payload for a section."""
+    base: dict[str, Any] = {
+        "model": MODEL,
+        "temperature": TEMPERATURE,
+        "max_tokens": MAX_TOKENS,
+        "return_related_questions": False,
+        "return_images": False,
+    }
+
+    if section in ("p1", "p2", "p3"):
+        system = _prompt("_system_analyst")
+        schema = _load_schema("news_section.json")
+        base["search_recency_filter"] = "week"
+    elif section == "p4":
+        system = _prompt("_system_events")
+        schema = _load_schema("events_section.json")
+        after = (today - timedelta(days=180)).isoformat()
+        before = (today + timedelta(days=365)).isoformat()
+        base["search_after_date_filter"] = after
+        base["search_before_date_filter"] = before
+    else:
+        raise ValueError(f"unknown section: {section}")
+
+    if section in ("p2", "p3"):
+        base["web_search_options"] = {"user_location": {"country": "PH"}}
+
+    base["response_format"] = {
+        "type": "json_schema",
+        "json_schema": {"schema": schema},
+    }
+    base["messages"] = [
+        {"role": "system", "content": system},
+        {"role": "user", "content": _prompt(section)},
+    ]
+    return base
+
+
 def main() -> int:  # pragma: no cover - wired in later tasks
     raise SystemExit("fetch-briefings.py main() not implemented yet")
 
