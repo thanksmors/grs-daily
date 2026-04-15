@@ -139,11 +139,11 @@
 
 // ── DOCUMENT ───────────────────────────────────────────────────
 
-#render-news-section(1, p2, avail-fraction: 0.40)
+#render-news-section(1, p2, avail-fraction: 0.32)
 #v(0.6cm)
-#render-news-section(2, p3, avail-fraction: 0.40)
+#render-news-section(2, p3, avail-fraction: 0.32)
 #pagebreak()
 
-#render-news-section(3, p1, avail-fraction: 0.40)
+#render-news-section(3, p1, avail-fraction: 0.32)
 #v(0.6cm)
 #render-events-table(4, p4)

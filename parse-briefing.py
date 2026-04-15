@@ -234,7 +234,7 @@ def _apply_gemini_score_and_filter(inputs: dict, day: Path) -> None:
         filtered = _apply_score_threshold(scored, threshold=50)
         filtered = _apply_per_category_cap(filtered, cap=2)
         filtered = _breadth_first_order(filtered)
-        filtered = filtered[:6]  # hard per-section cap; rest naturally overflow
+        filtered = filtered[:4]  # hard per-section cap; rest naturally overflow
 
         data["news_items"] = filtered
         Path(inputs[sec]).write_text(_json.dumps(data, indent=2, ensure_ascii=False))

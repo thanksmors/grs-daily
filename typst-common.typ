@@ -84,7 +84,7 @@
 #let pad2(n) = if n < 10 { "0" + str(n) } else { str(n) }
 
 // Group news items by category in stable rank order, splitting groups > 3.
-#let group-by-category(items, max-per-group: 5) = {
+#let group-by-category(items, max-per-group: 3) = {
   let order = ()
   let buckets = (:)
   for it in items {
