@@ -1,0 +1,9 @@
+# Email recipients for the daily morning intelligence briefing.
+# Copy this file to recipients.txt and fill in real addresses.
+# recipients.txt is gitignored — never commit actual addresses.
+#
+# Format: one email address per line.
+# Lines starting with # and blank lines are ignored.
+
+firstname.lastname@yourcompany.com
+another.person@yourcompany.com

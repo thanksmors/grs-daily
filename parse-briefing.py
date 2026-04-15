@@ -150,7 +150,7 @@ def load_events_section(path: Path, brief_date: str | None = None) -> dict:
     # Sort ascending (earliest first)
     events.sort(key=lambda e: e.get("event_date", ""))
     events = [_sanitize_event(e) for e in events]
-    events = events[:8]
+    events = events[:7]
     return {
         "digest_section": sanitize_string(raw.get("digest_section", "")),
         "events_and_opportunities": events,
