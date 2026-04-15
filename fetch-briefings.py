@@ -288,9 +288,35 @@ async def run(
     return 0
 
 
-def main() -> int:  # pragma: no cover - wired in later tasks
-    raise SystemExit("fetch-briefings.py main() not implemented yet")
+def _parse_args(argv: list[str]) -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Fetch daily Perplexity briefing")
+    p.add_argument("--force-fetch", action="store_true",
+                   help="Overwrite today's raw/ even if it's already populated.")
+    p.add_argument("--date", type=str, default=None,
+                   help="YYYY-MM-DD (defaults to today in Asia/Manila).")
+    p.add_argument("--briefings-dir", type=Path, default=BRIEFINGS,
+                   help="Override the briefings/ root (for testing).")
+    return p.parse_args(argv)
 
 
-if __name__ == "__main__":  # pragma: no cover
+def main(argv: list[str] | None = None) -> int:
+    from dotenv import load_dotenv  # lazy so tests don't need it
+    args = _parse_args(argv if argv is not None else sys.argv[1:])
+    load_dotenv(ROOT / ".env")
+    api_key = os.environ.get("PPLX_API_KEY")
+    if not api_key:
+        print("ERROR: PPLX_API_KEY not set. Copy .env.example to .env and fill it in.",
+              file=sys.stderr)
+        return 1
+
+    today = date.fromisoformat(args.date) if args.date else today_ph()
+    return asyncio.run(run(
+        briefings_root=args.briefings_dir,
+        today=today,
+        api_key=api_key,
+        force=args.force_fetch,
+    ))
+
+
+if __name__ == "__main__":
     sys.exit(main())
