@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-# Use venv python if available (so httpx/dotenv/jsonschema are importable).
+# Use venv python if available (so httpx/dotenv/jsonschema/google-genai are importable).
 if [[ -x "./venv/bin/python3" ]]; then
   PY="./venv/bin/python3"
 else
@@ -12,21 +12,24 @@ fi
 
 NO_FETCH=0
 FORCE_FETCH=0
+NO_REWRITE=0
 DATE_OVERRIDE=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --no-fetch) NO_FETCH=1; shift ;;
     --force-fetch) FORCE_FETCH=1; shift ;;
+    --no-rewrite) NO_REWRITE=1; shift ;;
     --date) DATE_OVERRIDE="$2"; shift 2 ;;
     -h|--help)
       cat <<EOF
-Usage: $0 [--no-fetch] [--force-fetch] [--date YYYY-MM-DD]
+Usage: $0 [--no-fetch] [--force-fetch] [--no-rewrite] [--date YYYY-MM-DD]
 
-  (default)       Fetch today from Perplexity (if raw/ not complete) and render.
-  --no-fetch      Skip the API call. Re-render today from cached raw/. Fails if raw/ missing.
-  --force-fetch   Overwrite today's raw/ before rendering.
-  --date DATE     Re-render a past day from its cached raw/. Implies --no-fetch.
+  (default)       Fetch today from Perplexity (if raw/ not complete), filter, rewrite, render.
+  --no-fetch      Skip the API call. Re-render today from cached raw/.
+  --force-fetch   Overwrite today's raw/ before filter/rewrite/render.
+  --no-rewrite    Skip Gemini rewrite; staged/ uses original summaries.
+  --date DATE     Re-run a past day from its cached raw/. Implies --no-fetch.
 EOF
       exit 0 ;;
     *) echo "unknown arg: $1" >&2; exit 2 ;;
@@ -61,10 +64,15 @@ else
   "$PY" fetch-briefings.py "${FETCH_ARGS[@]}"
 fi
 
-# Parse/stage
-"$PY" parse-briefing.py --date "$TODAY"
+# Filter step — always runs (idempotent; overwrites filtered/)
+"$PY" filter-briefings.py --date "$TODAY"
 
-# Typst reads `assets/` by convention; symlink it to today's staged dir.
+# Parse + (optional) rewrite — always runs
+PARSE_ARGS=(--date "$TODAY")
+if [[ "$NO_REWRITE" -eq 1 ]]; then PARSE_ARGS+=(--no-rewrite); fi
+"$PY" parse-briefing.py "${PARSE_ARGS[@]}"
+
+# Typst reads `assets/` by convention; symlink to today's staged dir.
 rm -f assets
 ln -s "${DAY_DIR}/staged" assets
 
@@ -78,7 +86,6 @@ if typst compile typst-spillover.typ "${DAY_DIR}/briefing-spillover.pdf" --font-
   SPILL_PAGES=$(pdfinfo "${DAY_DIR}/briefing-spillover.pdf" 2>/dev/null | awk '/^Pages:/{print $2}')
   echo "Done: ${DAY_DIR}/briefing-spillover.pdf (${SPILL_PAGES:-?} pages)"
 else
-  # No spillover today; remove any stale spillover PDF from a previous run
   rm -f "${DAY_DIR}/briefing-spillover.pdf"
   echo "No spillover today (all items fit)"
 fi
