@@ -22,16 +22,14 @@ SMTP_PORT = 587
 def read_recipients(path: Path) -> list[str]:
     """Read email addresses from a file; skip blanks and # comments."""
     if not path.exists():
-        print(f"ERROR: recipients file not found: {path}", file=sys.stderr)
-        sys.exit(1)
+        raise FileNotFoundError(f"recipients file not found: {path}")
     addrs = [
         line.strip()
         for line in path.read_text().splitlines()
         if line.strip() and not line.strip().startswith("#")
     ]
     if not addrs:
-        print(f"ERROR: no recipients found in {path}", file=sys.stderr)
-        sys.exit(1)
+        raise ValueError(f"no recipients found in {path}")
     return addrs
 
 
@@ -105,6 +103,12 @@ def main() -> int:
     )
     args = p.parse_args()
 
+    try:
+        _date.fromisoformat(args.date)
+    except ValueError:
+        print(f"ERROR: --date must be YYYY-MM-DD, got: {args.date!r}", file=sys.stderr)
+        return 1
+
     from_addr = os.environ.get("GMAIL_ADDRESS", "").strip()
     app_password = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
 
@@ -118,7 +122,12 @@ def main() -> int:
         print(f"ERROR: PDF not found: {args.pdf}", file=sys.stderr)
         return 1
 
-    recipients = read_recipients(args.recipients)
+    try:
+        recipients = read_recipients(args.recipients)
+    except (FileNotFoundError, ValueError) as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 1
+
     send_briefing(
         date=args.date,
         pdf_path=args.pdf,

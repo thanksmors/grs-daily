@@ -1,8 +1,6 @@
 """Tests for send-briefing.py — email composition and recipient loading."""
 import importlib.util
 import sys
-import tempfile
-from email import message_from_bytes
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -46,20 +44,16 @@ def test_read_recipients_raises_if_empty(tmp_path):
     f = tmp_path / "r.txt"
     f.write_text("# just a comment\n\n")
     sb = _load()
-    try:
+    import pytest
+    with pytest.raises(ValueError):
         sb.read_recipients(f)
-        assert False, "Expected SystemExit"
-    except SystemExit as e:
-        assert e.code != 0
 
 
 def test_read_recipients_raises_if_missing(tmp_path):
     sb = _load()
-    try:
+    import pytest
+    with pytest.raises(FileNotFoundError):
         sb.read_recipients(tmp_path / "nonexistent.txt")
-        assert False, "Expected SystemExit"
-    except SystemExit as e:
-        assert e.code != 0
 
 
 # ── build_message ──────────────────────────────────────────────────────────────
