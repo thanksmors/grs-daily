@@ -10,9 +10,8 @@ from typing import Any
 _STOPWORDS = frozenset({
     "a", "an", "the", "of", "in", "to", "and", "for", "on", "at", "by",
     "with", "is", "are", "was", "were", "be", "been", "this", "that",
-    "these", "those", "it", "its", "as", "from", "has", "had",
+    "these", "those", "it", "its", "as", "from", "has", "have", "had",
     "will", "would", "could", "should", "or", "but",
-    "today", "next", "month",
 })
 
 # Words: letters, digits, hyphens, periods (to preserve "6.0", "500bn")

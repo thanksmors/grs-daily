@@ -16,7 +16,8 @@ def test_tokenize_removes_stopwords():
 
 
 def test_tokenize_drops_length_one():
-    assert tokenize("I have a rate cut") == {"rate", "cut", "have"}  # "i", "a" dropped
+    # "i" (length 1), "a" (length 1 + stopword), "have" (stopword) all dropped
+    assert tokenize("I have a rate cut") == {"rate", "cut"}
 
 
 def test_tokenize_strips_punctuation():
@@ -184,12 +185,12 @@ def test_dedup_crossday_drops_seen_same_pub_date():
 def test_dedup_crossday_keeps_update_with_newer_pub_date():
     today_items = [{
         "rank": 1, "category": "Macro", "published_date": "2026-04-16",
-        "headline": "BSP signals cut next month", "summary": "",
+        "headline": "BSP raises rate to fight inflation", "summary": "",
         "sources": ["https://new.com/1"],
     }]
     historical = [{
         "rank": 2, "category": "Macro", "published_date": "2026-04-14",
-        "headline": "BSP rate decision today", "summary": "",
+        "headline": "BSP considers rate hike against inflation", "summary": "",
         "sources": ["https://old.com/1"],
     }]
     kept, logs = dedup_crossday(today_items, historical, threshold=0.2)
