@@ -117,3 +117,107 @@ def make_gemini_rewriter(api_key: str) -> RewriteFunc:
         return val if isinstance(val, str) and val.strip() else None
 
     return rewrite_one
+
+
+# ── BATCHED SCORE + REWRITE (per section) ──────────────────────
+
+SCORE_AND_REWRITE_SYSTEM_PROMPT = """You rewrite and score executive news items for a
+holding-company CEO's daily briefing. For each input item, return:
+
+  - score (int 0-100): how valuable this item is for today's briefing. Apply:
+      • Recency (0.35): days since published_date. 0 days = full credit.
+        Decay ~5 points per day older; floor 0.
+      • Impact / materiality (0.35): how much the item moves outcomes for
+        Philippine consumer, consumer finance, retail, real estate, tourism,
+        Southeast-Asia macro, e-commerce, export.
+      • Novelty (0.15): distinct vs other items in this same batch. A story
+        restating an event already present scores lower on novelty.
+      • Breadth contribution (0.15): does this cover a subtopic others don't?
+        A lone Risk-Watch item scores higher on breadth when Tourism is
+        already well-represented in the batch.
+
+  - rewritten_summary: 1-2 sentences, tighter prose than the original,
+    inline **bold** on 2-4 key entities/numbers. Preserve all facts; do
+    not add claims, quotes, preamble, or commentary.
+
+Return a JSON array in the same order as the input. Every input item must
+get exactly one output entry with the same id."""
+
+
+def score_and_rewrite_section(
+    section_name: str,
+    items: list[dict],
+    api_key: str,
+) -> list[dict]:
+    """Blocking batched call: scores and rewrites all items in one section.
+
+    Returns a new list of items (copies) with `score` (int) attached and
+    `summary` replaced by the rewritten version. Items are returned in the
+    same order as input.
+
+    Raises on API failure; caller decides whether to fall back.
+    """
+    from google import genai
+    from google.genai import types
+
+    if not items:
+        return []
+
+    client = genai.Client(api_key=api_key)
+
+    payload = [
+        {
+            "id": i,
+            "category": it.get("category", ""),
+            "headline": it.get("headline", ""),
+            "summary": it.get("summary", ""),
+            "published_date": it.get("published_date", ""),
+        }
+        for i, it in enumerate(items)
+    ]
+
+    contents = json.dumps({"section": section_name, "items": payload}, ensure_ascii=False)
+
+    response = client.models.generate_content(
+        model=GEMINI_MODEL,
+        contents=contents,
+        config=types.GenerateContentConfig(
+            system_instruction=SCORE_AND_REWRITE_SYSTEM_PROMPT,
+            temperature=0.3,
+            response_mime_type="application/json",
+            response_schema={
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "required": ["id", "score", "rewritten_summary"],
+                    "properties": {
+                        "id": {"type": "INTEGER"},
+                        "score": {"type": "INTEGER"},
+                        "rewritten_summary": {"type": "STRING"},
+                    },
+                },
+            },
+        ),
+    )
+
+    data = json.loads(response.text)
+    by_id = {d["id"]: d for d in data if isinstance(d, dict) and "id" in d}
+
+    out: list[dict] = []
+    for i, it in enumerate(items):
+        copy = dict(it)
+        entry = by_id.get(i)
+        if entry is None:
+            # Model dropped this item; preserve original, assign neutral score.
+            copy["score"] = 50
+        else:
+            try:
+                copy["score"] = int(entry.get("score", 50))
+            except (TypeError, ValueError):
+                copy["score"] = 50
+            rs = entry.get("rewritten_summary")
+            if isinstance(rs, str) and rs.strip():
+                copy["summary"] = rs
+        out.append(copy)
+
+    return out
