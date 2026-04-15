@@ -24,6 +24,9 @@ __pycache__/
 .venv/
 venv/
 
+# Email recipients (sensitive distribution list)
+recipients.txt
+
 # Editor
 .vscode/
 .idea/
