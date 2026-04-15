@@ -1,0 +1,15 @@
+{
+  "id": "test",
+  "model": "sonar-pro",
+  "usage": {"prompt_tokens": 100, "completion_tokens": 400, "total_tokens": 500},
+  "choices": [
+    {
+      "index": 0,
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "{\"digest_section\":\"Strategic Expos, Trade Events & Export Opportunities\",\"events_and_opportunities\":[{\"rank\":1,\"name\":\"E1\",\"type\":\"Expo/Event\",\"announcement_date\":\"2026-01-01\",\"event_date\":\"2026-08-10\",\"location\":\"Manila\",\"summary\":\"A. B.\",\"link\":\"https://e.com/1\"},{\"rank\":2,\"name\":\"E2\",\"type\":\"Expo/Event\",\"announcement_date\":\"2026-01-01\",\"event_date\":\"2026-08-10\",\"location\":\"Manila\",\"summary\":\"A. B.\",\"link\":\"https://e.com/2\"},{\"rank\":3,\"name\":\"E3\",\"type\":\"Expo/Event\",\"announcement_date\":\"2026-01-01\",\"event_date\":\"2026-08-10\",\"location\":\"Manila\",\"summary\":\"A. B.\",\"link\":\"https://e.com/3\"},{\"rank\":4,\"name\":\"E4\",\"type\":\"Expo/Event\",\"announcement_date\":\"2026-01-01\",\"event_date\":\"2026-08-10\",\"location\":\"Manila\",\"summary\":\"A. B.\",\"link\":\"https://e.com/4\"},{\"rank\":5,\"name\":\"E5\",\"type\":\"Expo/Event\",\"announcement_date\":\"2026-01-01\",\"event_date\":\"2026-08-10\",\"location\":\"Manila\",\"summary\":\"A. B.\",\"link\":\"https://e.com/5\"},{\"rank\":6,\"name\":\"E6\",\"type\":\"Expo/Event\",\"announcement_date\":\"2026-01-01\",\"event_date\":\"2026-08-10\",\"location\":\"Manila\",\"summary\":\"A. B.\",\"link\":\"https://e.com/6\"},{\"rank\":7,\"name\":\"E7\",\"type\":\"Expo/Event\",\"announcement_date\":\"2026-01-01\",\"event_date\":\"2026-08-10\",\"location\":\"Manila\",\"summary\":\"A. B.\",\"link\":\"https://e.com/7\"},{\"rank\":8,\"name\":\"E8\",\"type\":\"Expo/Event\",\"announcement_date\":\"2026-01-01\",\"event_date\":\"2026-08-10\",\"location\":\"Manila\",\"summary\":\"A. B.\",\"link\":\"https://e.com/8\"},{\"rank\":9,\"name\":\"E9\",\"type\":\"Expo/Event\",\"announcement_date\":\"2026-01-01\",\"event_date\":\"2026-08-10\",\"location\":\"Manila\",\"summary\":\"A. B.\",\"link\":\"https://e.com/9\"},{\"rank\":10,\"name\":\"E10\",\"type\":\"Expo/Event\",\"announcement_date\":\"2026-01-01\",\"event_date\":\"2026-08-10\",\"location\":\"Manila\",\"summary\":\"A. B.\",\"link\":\"https://e.com/10\"}]}"
+      }
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 """Tests for fetch-briefings.py."""
 import importlib.util
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -111,3 +112,66 @@ def test_sentence_count_warnings_detects_wrong_counts():
     assert "p1" in warnings[0]
     assert "item 2" in warnings[0]  # 1-indexed: the "Only one." item
     assert "item 3" in warnings[1]
+
+
+import httpx
+import pytest
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+
+def _news_response_body():
+    return json.loads((FIXTURES / "pplx-response-news.json").read_text())
+
+
+def _events_response_body():
+    return json.loads((FIXTURES / "pplx-response-events.json").read_text())
+
+
+@pytest.mark.asyncio
+async def test_fetch_section_returns_validated_payload(monkeypatch):
+    fb = _load()
+    monkeypatch.setattr(fb, "BACKOFF_SECONDS", (0, 0, 0))  # no-sleep for tests
+
+    def handler(request):
+        return httpx.Response(200, json=_news_response_body())
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        result = await fb.fetch_section(client, "p1", api_key="k", today=date(2026, 4, 15))
+    assert result.payload["news_items"][0]["headline"] == "H1"
+    assert result.retries == 0
+    assert result.tokens_out == 500
+
+
+@pytest.mark.asyncio
+async def test_fetch_section_retries_on_5xx_then_succeeds(monkeypatch):
+    fb = _load()
+    monkeypatch.setattr(fb, "BACKOFF_SECONDS", (0, 0, 0))
+    calls = {"n": 0}
+
+    def handler(request):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            return httpx.Response(503, text="busy")
+        return httpx.Response(200, json=_news_response_body())
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        result = await fb.fetch_section(client, "p1", api_key="k", today=date(2026, 4, 15))
+    assert calls["n"] == 3
+    assert result.retries == 2
+
+
+@pytest.mark.asyncio
+async def test_fetch_section_gives_up_after_max_retries(monkeypatch):
+    fb = _load()
+    monkeypatch.setattr(fb, "BACKOFF_SECONDS", (0, 0, 0))
+
+    def handler(request):
+        return httpx.Response(503, text="still busy")
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport) as client:
+        with pytest.raises(fb.FetchError):
+            await fb.fetch_section(client, "p1", api_key="k", today=date(2026, 4, 15))

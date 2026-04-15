@@ -1,0 +1,15 @@
+{
+  "id": "test",
+  "model": "sonar-pro",
+  "usage": {"prompt_tokens": 100, "completion_tokens": 500, "total_tokens": 600},
+  "choices": [
+    {
+      "index": 0,
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "{\"digest_section\":\"Global Macro, Vietnam & Risk Watch\",\"news_items\":[{\"rank\":1,\"published_date\":\"2026-04-14\",\"headline\":\"H1\",\"category\":\"Macro\",\"summary\":\"A. B.\",\"sources\":[\"https://e.com/1\"]},{\"rank\":2,\"published_date\":\"2026-04-14\",\"headline\":\"H2\",\"category\":\"Macro\",\"summary\":\"A. B.\",\"sources\":[\"https://e.com/2\"]},{\"rank\":3,\"published_date\":\"2026-04-14\",\"headline\":\"H3\",\"category\":\"Macro\",\"summary\":\"A. B.\",\"sources\":[\"https://e.com/3\"]},{\"rank\":4,\"published_date\":\"2026-04-14\",\"headline\":\"H4\",\"category\":\"Macro\",\"summary\":\"A. B.\",\"sources\":[\"https://e.com/4\"]},{\"rank\":5,\"published_date\":\"2026-04-14\",\"headline\":\"H5\",\"category\":\"Macro\",\"summary\":\"A. B.\",\"sources\":[\"https://e.com/5\"]},{\"rank\":6,\"published_date\":\"2026-04-14\",\"headline\":\"H6\",\"category\":\"Macro\",\"summary\":\"A. B.\",\"sources\":[\"https://e.com/6\"]},{\"rank\":7,\"published_date\":\"2026-04-14\",\"headline\":\"H7\",\"category\":\"Macro\",\"summary\":\"A. B.\",\"sources\":[\"https://e.com/7\"]},{\"rank\":8,\"published_date\":\"2026-04-14\",\"headline\":\"H8\",\"category\":\"Macro\",\"summary\":\"A. B.\",\"sources\":[\"https://e.com/8\"]},{\"rank\":9,\"published_date\":\"2026-04-14\",\"headline\":\"H9\",\"category\":\"Macro\",\"summary\":\"A. B.\",\"sources\":[\"https://e.com/9\"]},{\"rank\":10,\"published_date\":\"2026-04-14\",\"headline\":\"H10\",\"category\":\"Macro\",\"summary\":\"A. B.\",\"sources\":[\"https://e.com/10\"]}]}"
+      }
+    }
+  ]
+}
