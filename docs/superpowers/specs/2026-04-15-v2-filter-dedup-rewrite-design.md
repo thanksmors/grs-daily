@@ -13,6 +13,7 @@ Improve briefing quality in four ways, without changing the v1 API-fetch pipelin
 3. **Jaccard dedup** — merge near-duplicate items within the same section category (threshold 0.2 on headline+summary tokens). Preserve discarded item sources as additional sources on the kept item.
 4. **Gemini rewrite** — rewrite each p1/p2/p3 news summary with `gemini-3-flash-preview` for tighter prose and `**markdown bold**` on the most significant phrases/numbers/entities.
 5. **Cross-day dedup** — within a 7-day sliding window, drop today's news items we've already run (by Jaccard match). Items whose `published_date` is newer than the historical match are treated as *updates* and kept.
+6. **Bigger item pool** — request ~30 items per p1/p2/p3 section (was 13–15 / 15 / 10–12). More raw items to survive YT + intra-day Jaccard + cross-day dedup filtering. p4 stays at 10–12.
 
 ## Scope
 
@@ -188,7 +189,7 @@ summary — no preamble, no quotes, no commentary.
 [rewrite] 2026-04-16 total: ~$0.018  wall: 4.2s
 ```
 
-**Cost estimate.** ~36 rewrites per run × ~200 tokens ≈ 7K tokens total ≈ **$0.01–$0.02 per run**. Monthly: ~$0.30.
+**Cost estimate.** ~90 rewrites per run (3 sections × ~30 items) × ~200 tokens ≈ 18K tokens ≈ **$0.04–$0.06 per run**. Monthly: ~$1.50.
 
 ## Template swap
 
@@ -253,6 +254,25 @@ GEMINI_API_KEY=your-google-ai-studio-key
 ```
 
 **`requirements.txt`:** add `google-genai>=1.0`.
+
+## Item count bump
+
+**Why.** Cross-day dedup drops items we've already run; we need more raw items to end up with a full briefing after all filters.
+
+**Prompt changes** (`prompts/p1.md`, `p2.md`, `p3.md`): target **25–35 items** (wording: "Produce approximately 30 news items..."). `prompts/p4.md` unchanged.
+
+**Schema changes** (`schemas/news_section.json`):
+- `news_items.minItems`: 10 → **15** (lenient — accept thin news days rather than fail the pipeline).
+- `news_items.maxItems`: 15 → **35**.
+
+`schemas/events_section.json` unchanged.
+
+**API config change** (`fetch-briefings.py`): `MAX_TOKENS` constant **4000 → 10000**. Each item is ~150–250 tokens of structured output; 30 items would truncate at 4000.
+
+**Cost impact.**
+- Perplexity: ~$0.06–0.08 per news section (was ~$0.03). Daily Perplexity: ~$0.25.
+- Gemini: 90 rewrites (3 sections × 30) × ~200 tokens ≈ 18K tokens ≈ $0.04–0.06.
+- **Total daily: ~$0.30** (up from ~$0.12). **Monthly: ~$9.**
 
 **`.gitignore`:** add `briefings/**/filtered/`. Raw/staged already covered.
 
