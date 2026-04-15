@@ -100,8 +100,9 @@
   font:    brand.font-serif,
   size:    brand.size-body,
   fill:    brand.ink,
-  weight:  300,
+  weight:  200,
 )
+#set strong(delta: 200)
 
 #set par(
   justify: true,
