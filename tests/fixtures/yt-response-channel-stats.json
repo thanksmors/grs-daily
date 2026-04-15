@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "id": "UCfoo",
+      "statistics": {
+        "subscriberCount": "123456",
+        "viewCount": "99999",
+        "videoCount": "42"
+      }
+    }
+  ]
+}

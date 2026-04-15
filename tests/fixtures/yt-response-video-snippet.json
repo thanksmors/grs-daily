@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "id": "abc123",
+      "snippet": {
+        "channelId": "UCfoo",
+        "title": "Test video",
+        "channelTitle": "Test Channel"
+      }
+    }
+  ]
+}
