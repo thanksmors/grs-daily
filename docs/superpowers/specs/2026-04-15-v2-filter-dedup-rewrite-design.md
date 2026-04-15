@@ -276,6 +276,38 @@ GEMINI_API_KEY=your-google-ai-studio-key
 
 **`.gitignore`:** add `briefings/**/filtered/`. Raw/staged already covered.
 
+## Progress output (console)
+
+The user watches the pipeline run — every stage prints what it's doing in real time. Lines go to stderr so they don't contaminate any stdout parsing.
+
+**Fetch stage** (already prints per-section completion in v1; keep as-is):
+```
+[fetch] p1 ok (17.2s)  in=233 out=2129 tok
+[fetch] p2 ok (13.3s)  ...
+```
+
+**Filter stage** (new — one summary line per section after all three sub-filters run):
+```
+[filter] p1: 30 → 27 items  (yt: 0 removed, intra-day: 2 merged, cross-day: 1 dropped)
+[filter] p2: 28 → 24 items  (yt: 1 removed, intra-day: 3 merged, cross-day: 0 dropped)
+[filter] p3: 32 → 30 items  ...
+[filter] p4: 12 items (passthrough)
+```
+
+**Gemini rewrite** (live counter on stderr using `\r` to overwrite the same line):
+```
+[rewrite] rewriting summaries: 47/81
+```
+Updated as each `asyncio.gather` future resolves. When complete, print a final non-overwriting line:
+```
+[rewrite] done: 81/81 ok (4.2s, ~$0.05)
+```
+If any rewrites failed, the final line shows `79/81 ok (2 WARN, see run.log)`.
+
+**Typst** prints its own progress already; we don't wrap it.
+
+**All of the above also go to `run.log`** (without the `\r` overwriting — the log gets one line per discrete event).
+
 ## Failure modes summary
 
 | Stage | Failure | Behavior |
