@@ -93,7 +93,10 @@ else
   echo "No spillover today (all items fit)"
 fi
 
-# Email step (opt-in)
+# Note: --send-email attaches only the main briefing PDF, not the spillover.
+
+# Email step (opt-in) — failure is non-fatal; PDF is already rendered
 if [[ "$SEND_EMAIL" -eq 1 ]]; then
-  "$PY" send-briefing.py --date "$TODAY" --pdf "${DAY_DIR}/briefing.pdf"
+  "$PY" send-briefing.py --date "$TODAY" --pdf "${DAY_DIR}/briefing.pdf" \
+    || echo "[build] WARNING: email delivery failed (PDF is at ${DAY_DIR}/briefing.pdf)" >&2
 fi

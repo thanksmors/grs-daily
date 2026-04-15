@@ -79,7 +79,7 @@ def send_briefing(
 ) -> None:
     """Send the briefing email via Gmail SMTP (STARTTLS)."""
     msg = build_message(date, from_addr, recipients, pdf_path)
-    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as smtp:
+    with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=30) as smtp:
         smtp.starttls()
         smtp.login(from_addr, app_password)
         smtp.send_message(msg)

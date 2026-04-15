@@ -147,7 +147,7 @@ def test_send_briefing_calls_smtp(tmp_path):
             recipients=["a@example.com"],
         )
 
-    mock_smtp_class.assert_called_once_with("smtp.gmail.com", 587)
+    mock_smtp_class.assert_called_once_with("smtp.gmail.com", 587, timeout=30)
     mock_smtp_instance.starttls.assert_called_once()
     mock_smtp_instance.login.assert_called_once_with("bot@gmail.com", "testpassword")
     mock_smtp_instance.send_message.assert_called_once()
