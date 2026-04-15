@@ -15,9 +15,9 @@
   font-sans:  ("Inter Display", "Inter", "Helvetica Neue"),
   font-mono:  ("JetBrainsMono NF", "JetBrainsMono NFM", "JetBrains Mono", "SF Mono", "Menlo"),
 
-  size-body:        8.5pt,
+  size-body:        8pt,
   size-headline:    11pt,
-  size-section:     15pt,
+  size-section:     12pt,
   size-eyebrow-sec: 7pt,
   size-sublabel:    6pt,
   size-mono:        6pt,
@@ -84,7 +84,7 @@
 #let pad2(n) = if n < 10 { "0" + str(n) } else { str(n) }
 
 // Group news items by category in stable rank order, splitting groups > 3.
-#let group-by-category(items, max-per-group: 3) = {
+#let group-by-category(items, max-per-group: 5) = {
   let order = ()
   let buckets = (:)
   for it in items {
@@ -179,7 +179,8 @@
 // Pack subcard groups into 3 columns using Longest-Processing-Time (LPT).
 // 1. Measure every group's rendered height at col-w.
 // 2. Sort by height descending.
-// 3. For each group, place it in the column with the least used height
+// 3. Enforce per-category cap (max 2 subcards of the same category per page).
+// 4. For each group, place it in the column with the least used height
 //    that still has room; overflow if none fit.
 // Returns (fitted, overflow) where `fitted` is ordered column-by-column
 // (col 0 first, then col 1, then col 2) so Typst's columns(3) layout
@@ -191,11 +192,19 @@
   // 2. Sort by height descending.
   let sorted = measured.sorted(key: m => m.h).rev()
 
-  // 3. LPT placement.
+  // 3. LPT placement with per-category cap.
   let col-heights = (0pt, 0pt, 0pt)
   let col-groups = ((), (), ())
   let overflow = ()
+  let cat-counts = (:)
   for m in sorted {
+    let cat = m.group.category
+    let cat-used = cat-counts.at(cat, default: 0)
+    if cat-used >= 2 {
+      // Category cap reached for this page — defer remaining chunks.
+      overflow.push(m.group)
+      continue
+    }
     // Find column indices sorted by current used height ascending.
     let idx = (0, 1, 2).sorted(key: i => col-heights.at(i))
     let placed = false
@@ -203,6 +212,7 @@
       if col-heights.at(i) + m.h <= avail-h {
         col-heights.at(i) += m.h
         col-groups.at(i).push(m.group)
+        cat-counts.insert(cat, cat-used + 1)
         placed = true
         break
       }
@@ -223,7 +233,7 @@
   let header = section-header-content(num, source)
   let header-h = measure(header).height
   // Subtract running header + section header + safety margin (measurement drift)
-  let avail-h = content-h - running-h - header-h - 80pt
+  let avail-h = content-h - running-h - header-h - 30pt
 
   let groups = group-by-category(source.news_items)
   pack-groups-lpt(groups, avail-h)
