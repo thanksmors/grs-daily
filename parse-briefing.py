@@ -188,11 +188,13 @@ def _day_dir(briefings_root: Path, d: str) -> Path:
     return briefings_root / d[:7] / d
 
 
-def _apply_gemini_rewrite(inputs: dict, day: Path) -> None:
-    """Read p1/p2/p3 from `inputs`, rewrite summaries via Gemini, and write
-    the rewritten JSON back to the SAME input paths so run_pipeline picks them up.
+def _apply_gemini_score_and_filter(inputs: dict, day: Path) -> None:
+    """Batched per-section score + rewrite via Gemini, followed by
+    threshold / per-category cap / breadth-first ordering filters.
+
+    Writes the filtered+rewritten items back to the SAME input paths so
+    run_pipeline picks them up.
     """
-    import asyncio
     import json as _json
     import os as _os
     import sys as _sys
@@ -202,38 +204,41 @@ def _apply_gemini_rewrite(inputs: dict, day: Path) -> None:
         _sys.path.insert(0, str(ROOT))
 
     from dotenv import load_dotenv
-    from lib.gemini import make_gemini_rewriter, rewrite_all_summaries
+    from lib.gemini import score_and_rewrite_section
 
     load_dotenv(ROOT / ".env")
     api_key = _os.environ.get("GEMINI_API_KEY")
     if not api_key:
-        _log_run(day, "[rewrite] skipped: GEMINI_API_KEY not set (use --no-rewrite to silence)")
-        print("[parse-briefing] WARN: GEMINI_API_KEY not set; skipping rewrite", file=_sys.stderr)
+        _log_run(day, "[score] skipped: GEMINI_API_KEY not set (use --no-rewrite to silence)")
+        print("[parse-briefing] WARN: GEMINI_API_KEY not set; skipping score+rewrite", file=_sys.stderr)
         return
 
-    items_by_section: dict[str, list[dict]] = {}
-    raw_data: dict[str, dict] = {}
+    start = _time.monotonic()
+    calls = 0
+    failures = 0
     for sec in ("p1", "p2", "p3"):
         data = _json.loads(Path(inputs[sec]).read_text())
-        raw_data[sec] = data
-        items_by_section[sec] = data.get("news_items") or []
+        items = data.get("news_items") or []
+        if not items:
+            continue
+        try:
+            scored = score_and_rewrite_section(sec, items, api_key)
+            calls += 1
+        except Exception as e:
+            failures += 1
+            _log_run(day, f"[score] WARN {sec} call failed: {type(e).__name__}: {e} — passing through unscored")
+            print(f"[parse-briefing] WARN: {sec} score+rewrite failed: {e}", file=_sys.stderr)
+            continue  # Leave original items in filtered/; no filter applied to this section.
 
-    rewriter = make_gemini_rewriter(api_key)
-    start = _time.monotonic()
-    updated, result = asyncio.run(rewrite_all_summaries(
-        items_by_section, rewriter, show_progress=True
-    ))
+        filtered = _apply_score_threshold(scored, threshold=50)
+        filtered = _apply_per_category_cap(filtered, cap=3)
+        filtered = _breadth_first_order(filtered)
+
+        data["news_items"] = filtered
+        Path(inputs[sec]).write_text(_json.dumps(data, indent=2, ensure_ascii=False))
+
     elapsed = _time.monotonic() - start
-
-    total = result.ok + result.failed
-    status = "ok" if result.failed == 0 else f"{result.ok}/{total} ok ({result.failed} WARN)"
-    _log_run(day, f"[rewrite] done: {result.ok}/{total} {status} lat={elapsed:.1f}s")
-    for w in result.warnings:
-        _log_run(day, f"[rewrite] WARN {w}")
-
-    for sec in ("p1", "p2", "p3"):
-        raw_data[sec]["news_items"] = updated[sec]
-        Path(inputs[sec]).write_text(_json.dumps(raw_data[sec], indent=2, ensure_ascii=False))
+    _log_run(day, f"[score] done: {calls} calls, {failures} failures, lat={elapsed:.1f}s")
 
 
 def _log_run(day: Path, line: str) -> None:
@@ -275,10 +280,10 @@ def main() -> int:
     # Apply Gemini rewrite on p1/p2/p3 unless --no-rewrite.
     if not args.no_rewrite:
         try:
-            _apply_gemini_rewrite(inputs, day)
+            _apply_gemini_score_and_filter(inputs, day)
         except Exception as e:
-            print(f"[parse-briefing] WARN: Gemini rewrite wholly failed: {e}", file=sys.stderr)
-            _log_run(day, f"[rewrite] ERROR: {e}  — staged will use original summaries")
+            print(f"[parse-briefing] WARN: Gemini score+rewrite wholly failed: {e}", file=sys.stderr)
+            _log_run(day, f"[score] ERROR: {e}  — staged will use original unscored summaries")
 
     run_pipeline(inputs, staged, brief_date=brief_date)
     print(f"[parse-briefing] staged 4 files + meta → {staged}")

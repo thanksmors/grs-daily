@@ -198,3 +198,33 @@ def test_breadth_first_round_robin_ordering():
     out = pb._breadth_first_order(items)
     assert [o["id"] for o in out[:3]] == ["a1", "b1", "c1"]
     assert [o["id"] for o in out[3:]] == ["a2", "b2"]
+
+def test_gemini_failure_falls_back_to_raw(tmp_path, monkeypatch):
+    """If score_and_rewrite_section raises for a section, items pass through
+    unscored and unfiltered."""
+    pb = _load_parser()
+
+    def boom(section_name, items, api_key):
+        raise RuntimeError("network kaboom")
+
+    monkeypatch.setattr("lib.gemini.score_and_rewrite_section", boom)
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-key-for-test")
+
+    day = tmp_path / "day"
+    (day / "filtered").mkdir(parents=True)
+    src = day / "filtered" / "p1.json"
+    src.write_text(json.dumps({
+        "digest_section": "x",
+        "news_items": [
+            {"category": "A", "summary": "s1", "headline": "h1", "published_date": "2026-04-15"},
+        ],
+    }))
+    for name in ("p2", "p3"):
+        (day / "filtered" / f"{name}.json").write_text(json.dumps({"digest_section": "x", "news_items": []}))
+    (day / "filtered" / "p4.json").write_text(json.dumps({"digest_section": "x", "events_and_opportunities": []}))
+
+    inputs = {n: day / "filtered" / f"{n}.json" for n in ("p1", "p2", "p3", "p4")}
+    pb._apply_gemini_score_and_filter(inputs, day)
+
+    roundtrip = json.loads(src.read_text())
+    assert roundtrip["news_items"][0]["summary"] == "s1"
