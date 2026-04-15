@@ -141,7 +141,7 @@ def load_events_section(path: Path, brief_date: str | None = None) -> dict:
     # Sort ascending (earliest first)
     events.sort(key=lambda e: e.get("event_date", ""))
     events = [_sanitize_event(e) for e in events]
-    events = events[:7]
+    events = events[:5]
     return {
         "digest_section": sanitize_string(raw.get("digest_section", "")),
         "events_and_opportunities": events,
@@ -232,8 +232,9 @@ def _apply_gemini_score_and_filter(inputs: dict, day: Path) -> None:
             continue  # Leave original items in filtered/; no filter applied to this section.
 
         filtered = _apply_score_threshold(scored, threshold=50)
-        filtered = _apply_per_category_cap(filtered, cap=3)
+        filtered = _apply_per_category_cap(filtered, cap=2)
         filtered = _breadth_first_order(filtered)
+        filtered = filtered[:6]  # hard per-section cap; rest naturally overflow
 
         data["news_items"] = filtered
         Path(inputs[sec]).write_text(_json.dumps(data, indent=2, ensure_ascii=False))
