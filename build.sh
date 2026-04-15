@@ -13,6 +13,7 @@ fi
 NO_FETCH=0
 FORCE_FETCH=0
 NO_REWRITE=0
+SEND_EMAIL=0
 DATE_OVERRIDE=""
 
 while [[ $# -gt 0 ]]; do
@@ -20,15 +21,17 @@ while [[ $# -gt 0 ]]; do
     --no-fetch) NO_FETCH=1; shift ;;
     --force-fetch) FORCE_FETCH=1; shift ;;
     --no-rewrite) NO_REWRITE=1; shift ;;
+    --send-email) SEND_EMAIL=1; shift ;;
     --date) DATE_OVERRIDE="$2"; shift 2 ;;
     -h|--help)
       cat <<EOF
-Usage: $0 [--no-fetch] [--force-fetch] [--no-rewrite] [--date YYYY-MM-DD]
+Usage: $0 [--no-fetch] [--force-fetch] [--no-rewrite] [--send-email] [--date YYYY-MM-DD]
 
   (default)       Fetch today from Perplexity (if raw/ not complete), filter, rewrite, render.
   --no-fetch      Skip the API call. Re-render today from cached raw/.
   --force-fetch   Overwrite today's raw/ before filter/rewrite/render.
   --no-rewrite    Skip Gemini rewrite; staged/ uses original summaries.
+  --send-email    Send the rendered briefing PDF to recipients.txt via Gmail.
   --date DATE     Re-run a past day from its cached raw/. Implies --no-fetch.
 EOF
       exit 0 ;;
@@ -88,4 +91,9 @@ if typst compile typst-spillover.typ "${DAY_DIR}/briefing-spillover.pdf" --font-
 else
   rm -f "${DAY_DIR}/briefing-spillover.pdf"
   echo "No spillover today (all items fit)"
+fi
+
+# Email step (opt-in)
+if [[ "$SEND_EMAIL" -eq 1 ]]; then
+  "$PY" send-briefing.py --date "$TODAY" --pdf "${DAY_DIR}/briefing.pdf"
 fi
