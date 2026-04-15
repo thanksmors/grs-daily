@@ -18,6 +18,8 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from jsonschema import Draft202012Validator
+
 ROOT = Path(__file__).resolve().parent
 BRIEFINGS = ROOT / "briefings"
 PROMPTS = ROOT / "prompts"
@@ -94,6 +96,27 @@ def build_request(section: str, today: date) -> dict[str, Any]:
         {"role": "user", "content": _prompt(section)},
     ]
     return base
+
+
+def validate_payload(section: str, payload: dict[str, Any]) -> None:
+    """Raise jsonschema.ValidationError if payload doesn't match the section schema."""
+    schema_name = "events_section.json" if section == "p4" else "news_section.json"
+    schema = _load_schema(schema_name)
+    Draft202012Validator(schema).validate(payload)
+
+
+_SENTENCE_END = re.compile(r"[.!?](?:\s|$)")
+
+
+def sentence_count_warnings(items: list[dict[str, Any]], field: str, prefix: str) -> list[str]:
+    """Return a list of warning strings for items whose field isn't exactly 2 sentences."""
+    warnings: list[str] = []
+    for idx, item in enumerate(items, start=1):
+        text = item.get(field, "")
+        count = len(_SENTENCE_END.findall(text))
+        if count != 2:
+            warnings.append(f"{prefix} item {idx}: {count} sentences in {field} (expected 2)")
+    return warnings
 
 
 def main() -> int:  # pragma: no cover - wired in later tasks

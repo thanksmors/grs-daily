@@ -74,3 +74,40 @@ def test_build_request_p4_uses_date_range_filters_not_recency():
     schema = req["response_format"]["json_schema"]["schema"]
     assert "events_and_opportunities" in schema["properties"]
     assert "events" in req["messages"][0]["content"].lower()
+
+
+def test_validate_payload_news_ok():
+    fb = _load()
+    payload = {
+        "digest_section": "X",
+        "news_items": [
+            {"rank": i, "published_date": "2026-04-14", "headline": "H",
+             "category": "C", "summary": "A. B.",
+             "sources": ["https://e.com"]} for i in range(1, 13)
+        ],
+    }
+    # Should not raise.
+    fb.validate_payload("p1", payload)
+
+
+def test_validate_payload_news_rejects_few_items():
+    fb = _load()
+    from jsonschema import ValidationError
+    import pytest
+    payload = {"digest_section": "X", "news_items": []}
+    with pytest.raises(ValidationError):
+        fb.validate_payload("p1", payload)
+
+
+def test_sentence_count_warnings_detects_wrong_counts():
+    fb = _load()
+    items = [
+        {"summary": "One. Two."},        # ok
+        {"summary": "Only one."},         # too few
+        {"summary": "A. B. C."},          # too many
+    ]
+    warnings = fb.sentence_count_warnings(items, field="summary", prefix="p1")
+    assert len(warnings) == 2
+    assert "p1" in warnings[0]
+    assert "item 2" in warnings[0]  # 1-indexed: the "Only one." item
+    assert "item 3" in warnings[1]
