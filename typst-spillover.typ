@@ -38,7 +38,8 @@
 // ── SPILLOVER RENDERING ───────────────────────────────────────
 
 #let render-spillover-section(num, source) = context {
-  let (fitted, overflow) = compute-layout(num, source)
+  let (col-groups, overflow) = compute-layout(num, source)
+  let _ = col-groups  // spillover only cares about overflow
 
   if overflow.len() > 0 {
     text(

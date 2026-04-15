@@ -13,14 +13,18 @@
 // ── NEWS SECTION (dynamic overflow) ───────────────────────────
 
 #let render-news-section(num, source, avail-fraction: 1.0) = context {
-  let (fitted, overflow) = compute-layout(num, source, avail-fraction: avail-fraction)
+  let (col-groups, overflow) = compute-layout(num, source, avail-fraction: avail-fraction)
 
   section-header-content(num, source)
-  columns(3, gutter: col-gutter)[
-    #for g in fitted {
-      render-subcard(g)
-    }
-  ]
+  grid(
+    columns: (1fr, 1fr, 1fr),
+    column-gutter: col-gutter,
+    ..col-groups.map(col => block[
+      #for g in col {
+        render-subcard(g)
+      }
+    ]),
+  )
 }
 
 // ── EVENTS TABLE ──────────────────────────────────────────────

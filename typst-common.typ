@@ -222,9 +222,10 @@
     }
   }
 
-  // Concatenate columns in order so Typst's columns(3) fills them as packed.
-  let fitted = col-groups.at(0) + col-groups.at(1) + col-groups.at(2)
-  (fitted, overflow)
+  // Return per-column assignments so the template can place each column
+  // via `grid`, guaranteeing distribution across all 3 columns regardless
+  // of Typst's column-flow behavior.
+  (col-groups, overflow)
 }
 
 // Full layout computation for a news section.
