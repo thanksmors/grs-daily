@@ -175,3 +175,42 @@ async def test_fetch_section_gives_up_after_max_retries(monkeypatch):
     async with httpx.AsyncClient(transport=transport) as client:
         with pytest.raises(fb.FetchError):
             await fb.fetch_section(client, "p1", api_key="k", today=date(2026, 4, 15))
+
+
+@pytest.mark.asyncio
+async def test_fetch_all_writes_raw_files_atomically(tmp_path, monkeypatch):
+    fb = _load()
+    monkeypatch.setattr(fb, "BACKOFF_SECONDS", (0, 0, 0))
+
+    def handler(request):
+        body = json.loads(request.content)
+        is_p4 = "events_and_opportunities" in body["response_format"]["json_schema"]["schema"]["properties"]
+        return httpx.Response(200, json=(_events_response_body() if is_p4 else _news_response_body()))
+
+    transport = httpx.MockTransport(handler)
+    day = tmp_path / "2026-04" / "2026-04-15"
+    await fb.fetch_all(day=day, api_key="k", today=date(2026, 4, 15), transport=transport)
+
+    for n in fb.SECTION_IDS:
+        p = day / "raw" / f"{n}.json"
+        assert p.exists()
+        data = json.loads(p.read_text())
+        assert "digest_section" in data
+
+
+@pytest.mark.asyncio
+async def test_cli_skip_if_raw_complete(tmp_path, monkeypatch, capsys):
+    fb = _load()
+    day = tmp_path / "2026-04" / "2026-04-15"
+    (day / "raw").mkdir(parents=True)
+    for n in fb.SECTION_IDS:
+        (day / "raw" / f"{n}.json").write_text("{}")
+
+    # Should return without hitting network
+    rc = await fb.run(
+        briefings_root=tmp_path, today=date(2026, 4, 15),
+        api_key="k", force=False, transport=None,
+    )
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "skip" in out.lower()

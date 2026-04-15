@@ -198,6 +198,96 @@ async def fetch_section(
     raise FetchError(f"{section} gave up after {MAX_RETRIES} retries: {last_exc}")
 
 
+def _atomic_write_json(path: Path, data: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+    tmp.replace(path)
+
+
+# Rough Perplexity sonar-pro pricing (USD per 1M tokens). Adjust if docs change.
+PRICE_IN_PER_MTOK = 3.0
+PRICE_OUT_PER_MTOK = 15.0
+PRICE_PER_REQUEST = 0.005
+
+
+def _estimate_cost(tokens_in: int, tokens_out: int) -> float:
+    return (
+        PRICE_PER_REQUEST
+        + tokens_in * PRICE_IN_PER_MTOK / 1_000_000
+        + tokens_out * PRICE_OUT_PER_MTOK / 1_000_000
+    )
+
+
+def _log_line(result: FetchResult) -> str:
+    cost = _estimate_cost(result.tokens_in, result.tokens_out)
+    ts = datetime.now(ZoneInfo("Asia/Manila")).isoformat(timespec="seconds")
+    return (
+        f"{ts}  {result.section}  {MODEL}  ok  "
+        f"lat={result.latency_s:.1f}s  in={result.tokens_in} out={result.tokens_out} tok  "
+        f"est=${cost:.3f}  retries={result.retries}\n"
+    )
+
+
+async def fetch_all(
+    day: Path,
+    api_key: str,
+    today: date,
+    transport: httpx.BaseTransport | None = None,
+) -> list[FetchResult]:
+    """Fetch all 4 sections in parallel and write to `day/raw/`."""
+    log_path = day / "run.log"
+    day.mkdir(parents=True, exist_ok=True)
+
+    async with httpx.AsyncClient(transport=transport) as client:
+        tasks = [
+            fetch_section(client, s, api_key=api_key, today=today)
+            for s in SECTION_IDS
+        ]
+        results = await asyncio.gather(*tasks)
+
+    # Write raw files + log. Collect soft warnings.
+    log_lines: list[str] = []
+    for r in results:
+        _atomic_write_json(day / "raw" / f"{r.section}.json", r.payload)
+        log_lines.append(_log_line(r))
+        if r.section == "p4":
+            items = r.payload.get("events_and_opportunities", [])
+        else:
+            items = r.payload.get("news_items", [])
+        warnings = sentence_count_warnings(items, field="summary", prefix=r.section)
+        for w in warnings:
+            log_lines.append(f"  WARN: {w}\n")
+
+    total_cost = sum(_estimate_cost(r.tokens_in, r.tokens_out) for r in results)
+    wall = max(r.latency_s for r in results)
+    log_lines.append(f"total: ~${total_cost:.3f}  wall: {wall:.1f}s\n")
+    with log_path.open("a") as f:
+        f.writelines(log_lines)
+
+    return results
+
+
+async def run(
+    briefings_root: Path,
+    today: date,
+    api_key: str,
+    force: bool,
+    transport: httpx.BaseTransport | None = None,
+) -> int:
+    day = day_dir(briefings_root, today)
+    if raw_is_complete(day) and not force:
+        print(f"[fetch] skip: {day}/raw already complete (use --force-fetch to overwrite)")
+        return 0
+    try:
+        await fetch_all(day=day, api_key=api_key, today=today, transport=transport)
+    except FetchError as e:
+        print(f"[fetch] ERROR: {e}", file=sys.stderr)
+        return 2
+    print(f"[fetch] wrote 4 files → {day}/raw")
+    return 0
+
+
 def main() -> int:  # pragma: no cover - wired in later tasks
     raise SystemExit("fetch-briefings.py main() not implemented yet")
 
