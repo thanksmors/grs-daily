@@ -3,11 +3,11 @@
 // ============================================================
 
 #let brand = (
-  ink:        rgb("#111111"),
-  paper:      rgb("#ffffff"),
-  muted:      rgb("#363634"),
-  hairline:   rgb("#5A5A58"),
-  rule:       rgb("#111111"),
+  ink:         rgb("#111111"),
+  paper:       rgb("#ffffff"),
+  muted:       rgb("#363634"),
+  hairline:    rgb("#5A5A58"),
+  rule:        rgb("#111111"),
   subcard:     rgb("#FFFFFF"),
   card-border: rgb("#D0D0D0"),
 
