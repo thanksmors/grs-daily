@@ -125,15 +125,39 @@ def run_pipeline(inputs: dict, out_dir: Path, brief_date: str | None = None) -> 
     (out_dir / "brief-meta.json").write_text(json.dumps(meta, indent=2))
 
 
+def _day_dir(briefings_root: Path, d: str) -> Path:
+    # d is "YYYY-MM-DD"
+    return briefings_root / d[:7] / d
+
+
 def main() -> int:
-    inputs = {
-        "p1": find_input("p1"),
-        "p2": find_input("p2"),
-        "p3": find_input("p3"),
-        "p4": find_input("p4"),
-    }
-    run_pipeline(inputs, ASSETS)
-    print(f"[parse-briefing] staged 4 files → {ASSETS}")
+    import argparse
+    p = argparse.ArgumentParser(description="Stage raw briefing JSON for Typst")
+    p.add_argument("--date", type=str, default=None,
+                   help="YYYY-MM-DD date folder to process. Defaults to today (Asia/Manila).")
+    p.add_argument("--briefings-dir", type=Path, default=ROOT / "briefings",
+                   help="Briefings root (default: ./briefings).")
+    args = p.parse_args()
+
+    if args.date:
+        brief_date = args.date
+    else:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        brief_date = datetime.now(ZoneInfo("Asia/Manila")).date().isoformat()
+
+    day = _day_dir(args.briefings_dir, brief_date)
+    raw = day / "raw"
+    staged = day / "staged"
+
+    inputs = {n: raw / f"{n}.json" for n in ("p1", "p2", "p3", "p4")}
+    for n, path in inputs.items():
+        if not path.exists():
+            print(f"ERROR: missing {path}", file=sys.stderr)
+            return 2
+
+    run_pipeline(inputs, staged, brief_date=brief_date)
+    print(f"[parse-briefing] staged 4 files + meta → {staged}")
     return 0
 
 

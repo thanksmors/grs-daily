@@ -83,3 +83,30 @@ def test_pipeline_writes_all_assets(tmp_path, monkeypatch):
     meta = json.loads((out_dir / "brief-meta.json").read_text())
     assert meta["date"] == "2026-04-14"
     assert isinstance(meta["topics"], list) and len(meta["topics"]) > 0
+
+
+def test_cli_reads_raw_writes_staged_under_date_folder(tmp_path, monkeypatch):
+    import subprocess
+
+    briefings = tmp_path / "briefings"
+    raw = briefings / "2026-04" / "2026-04-14" / "raw"
+    raw.mkdir(parents=True)
+    # Copy fixtures into raw/
+    for name in ("p1", "p2", "p3", "p4"):
+        (raw / f"{name}.json").write_text(
+            (FIXTURES / f"{name}-test.json").read_text()
+        )
+
+    result = subprocess.run(
+        [
+            "python3", str(ROOT / "parse-briefing.py"),
+            "--date", "2026-04-14",
+            "--briefings-dir", str(briefings),
+        ],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stderr
+
+    staged = briefings / "2026-04" / "2026-04-14" / "staged"
+    for name in ("p1.json", "p2.json", "p3.json", "p4.json", "brief-meta.json"):
+        assert (staged / name).exists(), f"missing {name}"
