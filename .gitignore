@@ -3,6 +3,7 @@
 
 # Per-run intermediate artifacts (PDFs are kept in git)
 briefings/**/raw/
+briefings/**/filtered/
 briefings/**/staged/
 briefings/**/run.log
 
