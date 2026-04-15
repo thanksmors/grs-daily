@@ -12,6 +12,7 @@ _STOPWORDS = frozenset({
     "with", "is", "are", "was", "were", "be", "been", "this", "that",
     "these", "those", "it", "its", "as", "from", "has", "had",
     "will", "would", "could", "should", "or", "but",
+    "today", "next", "month",
 })
 
 # Words: letters, digits, hyphens, periods (to preserve "6.0", "500bn")

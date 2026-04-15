@@ -122,3 +122,94 @@ def test_dedup_intraday_no_matches_preserves_all():
     ]
     kept, _ = dedup_intraday(items, threshold=0.2)
     assert len(kept) == 2
+
+
+from datetime import date
+from pathlib import Path
+
+from lib.jaccard import dedup_crossday, load_historical_items
+
+
+def test_load_historical_items_walks_6_days(tmp_path):
+    # Set up briefings/2026-04/{2026-04-10, 2026-04-11, 2026-04-13}/staged/p1.json (12, 14 missing)
+    for d in ("2026-04-10", "2026-04-11", "2026-04-13"):
+        day = tmp_path / "2026-04" / d / "staged"
+        day.mkdir(parents=True)
+        (day / "p1.json").write_text(
+            '{"digest_section":"X","news_items":['
+            f'{{"rank":1,"published_date":"{d}","headline":"H {d}",'
+            '"category":"Macro","summary":"","sources":["https://a.com"]}]}'
+        )
+
+    today = date(2026, 4, 15)
+    items = load_historical_items(tmp_path, today, section="p1", days_back=6)
+    # Should pick up 3 items (10, 11, 13)
+    headlines = sorted(it["headline"] for it in items)
+    assert headlines == ["H 2026-04-10", "H 2026-04-11", "H 2026-04-13"]
+
+
+def test_load_historical_items_respects_window(tmp_path):
+    # 2026-04-08 is 7 days ago (excluded); 2026-04-09 is 6 days ago (included)
+    for d in ("2026-04-08", "2026-04-09", "2026-04-13"):
+        day = tmp_path / "2026-04" / d / "staged"
+        day.mkdir(parents=True)
+        (day / "p1.json").write_text(
+            '{"digest_section":"X","news_items":['
+            f'{{"rank":1,"published_date":"{d}","headline":"H {d}",'
+            '"category":"Macro","summary":"","sources":["https://a.com"]}]}'
+        )
+
+    today = date(2026, 4, 15)
+    items = load_historical_items(tmp_path, today, section="p1", days_back=6)
+    headlines = sorted(it["headline"] for it in items)
+    assert headlines == ["H 2026-04-09", "H 2026-04-13"]
+
+
+def test_dedup_crossday_drops_seen_same_pub_date():
+    today_items = [{
+        "rank": 1, "category": "Macro", "published_date": "2026-04-13",
+        "headline": "BSP holds rates 6.0", "summary": "",
+        "sources": ["https://new.com/1"],
+    }]
+    historical = [{
+        "rank": 2, "category": "Macro", "published_date": "2026-04-13",
+        "headline": "BSP holds rates 6.0 bps", "summary": "",
+        "sources": ["https://old.com/1"],
+    }]
+    kept, logs = dedup_crossday(today_items, historical, threshold=0.2)
+    assert kept == []
+    assert any("dropped" in line for line in logs)
+
+
+def test_dedup_crossday_keeps_update_with_newer_pub_date():
+    today_items = [{
+        "rank": 1, "category": "Macro", "published_date": "2026-04-16",
+        "headline": "BSP signals cut next month", "summary": "",
+        "sources": ["https://new.com/1"],
+    }]
+    historical = [{
+        "rank": 2, "category": "Macro", "published_date": "2026-04-14",
+        "headline": "BSP rate decision today", "summary": "",
+        "sources": ["https://old.com/1"],
+    }]
+    kept, logs = dedup_crossday(today_items, historical, threshold=0.2)
+    assert len(kept) == 1
+    assert kept[0]["rank"] == 1
+    assert kept[0]["sources"] == ["https://new.com/1"]
+    assert any("update" in line.lower() for line in logs)
+
+
+def test_dedup_crossday_no_match_keeps_all():
+    today_items = [{
+        "rank": 1, "category": "Macro", "published_date": "2026-04-16",
+        "headline": "Iran oil shock", "summary": "",
+        "sources": ["https://a.com/1"],
+    }]
+    historical = [{
+        "rank": 2, "category": "Macro", "published_date": "2026-04-14",
+        "headline": "Philippine peso devaluation", "summary": "",
+        "sources": ["https://b.com/1"],
+    }]
+    kept, logs = dedup_crossday(today_items, historical, threshold=0.2)
+    assert len(kept) == 1
+    assert logs == []
