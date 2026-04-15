@@ -22,7 +22,7 @@
   size-sublabel:    6pt,
   size-mono:        6pt,
   size-table-body:  8pt,
-  size-table-name:  8.5pt,
+  size-table-name:  8pt,
   size-table-loc:   7.5pt,
   size-running:     7pt,
 
@@ -229,11 +229,12 @@
 
 // Full layout computation for a news section.
 // Returns (fitted, overflow) arrays of subcard groups.
-#let compute-layout(num, source) = {
+#let compute-layout(num, source, avail-fraction: 1.0) = {
   let header = section-header-content(num, source)
   let header-h = measure(header).height
-  // Subtract running header + section header + safety margin (measurement drift)
-  let avail-h = content-h - running-h - header-h - 30pt
+  // Subtract running header + section header + safety margin (measurement drift),
+  // then scale by avail-fraction for multi-section pages (0.5 = half page).
+  let avail-h = (content-h - running-h - header-h - 30pt) * avail-fraction
 
   let groups = group-by-category(source.news_items)
   pack-groups-lpt(groups, avail-h)

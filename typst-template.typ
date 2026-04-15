@@ -12,8 +12,8 @@
 
 // ── NEWS SECTION (dynamic overflow) ───────────────────────────
 
-#let render-news-section(num, source) = context {
-  let (fitted, overflow) = compute-layout(num, source)
+#let render-news-section(num, source, avail-fraction: 1.0) = context {
+  let (fitted, overflow) = compute-layout(num, source, avail-fraction: avail-fraction)
 
   section-header-content(num, source)
   columns(3, gutter: col-gutter)[
@@ -72,7 +72,7 @@
         fill:     brand.ink,
       )[#format-pubdate(ev.event_date)],
       block[
-        #text(size: brand.size-table-name, weight: 500)[#ev.name]
+        #text(size: brand.size-table-name)[#strong(ev.name)]
         #v(2pt)
         #text(
           size:     brand.size-mono,
@@ -139,13 +139,11 @@
 
 // ── DOCUMENT ───────────────────────────────────────────────────
 
-#render-news-section(1, p2)
+#render-news-section(1, p2, avail-fraction: 0.5)
+#v(0.6cm)
+#render-news-section(2, p3, avail-fraction: 0.5)
 #pagebreak()
 
-#render-news-section(2, p3)
-#pagebreak()
-
-#render-news-section(3, p1)
-#pagebreak()
-
+#render-news-section(3, p1, avail-fraction: 0.5)
+#v(0.6cm)
 #render-events-table(4, p4)
