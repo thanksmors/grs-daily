@@ -67,6 +67,11 @@ def _sanitize_news_item(item: dict) -> dict:
     for field in ("headline", "category", "summary"):
         if field in out:
             out[field] = sanitize_string(out[field])
+    # Strip parenthetical priority labels left over from older prompt versions.
+    if "category" in out:
+        out["category"] = re.sub(
+            r"\s*\(High Priority\)\s*", "", out["category"], flags=re.IGNORECASE
+        ).strip()
     return out
 
 

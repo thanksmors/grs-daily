@@ -137,6 +137,27 @@ def test_sanitize_preserves_non_numeric_brackets():
     assert out == "Acme [Holdings] Inc."
 
 
+def test_sanitize_news_item_strips_high_priority_label(tmp_path):
+    pb = _load_parser()
+    fixture = {
+        "digest_section": "S",
+        "news_items": [
+            {"rank": 1, "published_date": "2026-04-14", "headline": "H",
+             "category": "Philippine Consumer Finance (High Priority)",
+             "summary": "A. B.", "sources": ["https://e.com"]},
+            {"rank": 2, "published_date": "2026-04-14", "headline": "H2",
+             "category": "Consumer Finance (high priority)",
+             "summary": "A. B.", "sources": ["https://e.com"]},
+        ],
+    }
+    p = tmp_path / "p2.json"
+    p.write_text(json.dumps(fixture))
+    data = pb.load_news_section(p)
+    cats = [it["category"] for it in data["news_items"]]
+    assert cats[0] == "Philippine Consumer Finance"
+    assert cats[1] == "Consumer Finance"
+
+
 def test_load_events_sanitizes_summary_citations(tmp_path):
     fixture = {
         "digest_section": "Events",
@@ -230,7 +251,7 @@ def test_gemini_failure_falls_back_to_raw(tmp_path, monkeypatch):
     assert roundtrip["news_items"][0]["summary"] == "s1"
 
 
-def test_events_truncated_to_eight(tmp_path):
+def test_events_truncated_to_seven(tmp_path):
     pb = _load_parser()
     fixture = {
         "digest_section": "Events",
@@ -243,8 +264,8 @@ def test_events_truncated_to_eight(tmp_path):
     p = tmp_path / "p4.json"
     p.write_text(json.dumps(fixture))
     out = pb.load_events_section(p, brief_date="2026-01-01")
-    assert len(out["events_and_opportunities"]) == 8
-    assert [e["name"] for e in out["events_and_opportunities"]] == [f"E{i}" for i in range(1, 9)]
+    assert len(out["events_and_opportunities"]) == 7
+    assert [e["name"] for e in out["events_and_opportunities"]] == [f"E{i}" for i in range(1, 8)]
 
 
 def test_strip_category_prefix_removes_prefix():

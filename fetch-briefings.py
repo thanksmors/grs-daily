@@ -33,6 +33,9 @@ TEMPERATURE = 0.2
 MAX_TOKENS = 10000
 MAX_RETRIES = 3
 BACKOFF_SECONDS = (2, 6, 18)
+# If a news section returns fewer than this many raw items, issue one follow-up
+# request for additional stories not already covered in the first batch.
+REPROMPT_MIN_ITEMS = 20
 
 SECTION_IDS = ("p1", "p2", "p3", "p4")
 
@@ -199,6 +202,60 @@ async def fetch_section(
     raise FetchError(f"{section} gave up after {MAX_RETRIES} retries: {last_exc}")
 
 
+def build_reprompt_request(section: str, today: date, prior_payload: dict[str, Any]) -> dict[str, Any]:
+    """Build a conversation-continuation request for `section`.
+
+    Injects the prior Perplexity response as the assistant turn, then asks for
+    additional stories not already covered.  The response format is identical
+    to the original request so the same schema validation applies.
+    """
+    base = build_request(section, today)
+    prior_json = json.dumps(prior_payload, ensure_ascii=False)
+    base["messages"].append({"role": "assistant", "content": prior_json})
+    base["messages"].append({
+        "role": "user",
+        "content": (
+            "Good. Now find 15 additional news items that are NOT already covered above. "
+            "Focus on different events, different sources, and different angles from the "
+            "stories you already returned. Return a complete JSON object in exactly the "
+            "same format as before."
+        ),
+    })
+    return base
+
+
+async def _fetch_reprompt(
+    client: httpx.AsyncClient,
+    section: str,
+    api_key: str,
+    today: date,
+    prior_payload: dict[str, Any],
+) -> "FetchResult | None":
+    """Single best-effort reprompt call.  Returns None on any failure."""
+    request_body = build_reprompt_request(section, today, prior_payload)
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    start = time.monotonic()
+    try:
+        resp = await client.post(PPLX_URL, headers=headers, json=request_body, timeout=60.0)
+        if resp.status_code != 200:
+            return None
+        body = resp.json()
+        content = body["choices"][0]["message"]["content"]
+        payload = json.loads(content)
+        validate_payload(section, payload)
+        usage = body.get("usage", {})
+        return FetchResult(
+            section=section,
+            payload=payload,
+            latency_s=time.monotonic() - start,
+            tokens_in=int(usage.get("prompt_tokens", 0)),
+            tokens_out=int(usage.get("completion_tokens", 0)),
+            retries=0,
+        )
+    except Exception:
+        return None
+
+
 def _atomic_write_json(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -240,12 +297,41 @@ async def fetch_all(
     log_path = day / "run.log"
     day.mkdir(parents=True, exist_ok=True)
 
+    reprompt_log_lines: list[str] = []
+
     async with httpx.AsyncClient(transport=transport) as client:
         tasks = [
             fetch_section(client, s, api_key=api_key, today=today)
             for s in SECTION_IDS
         ]
-        results = await asyncio.gather(*tasks)
+        results = list(await asyncio.gather(*tasks))
+
+        # Reprompt pass: if any news section came back thin, ask for more stories.
+        for r in results:
+            if r.section == "p4":
+                continue
+            items = r.payload.get("news_items") or []
+            if len(items) < REPROMPT_MIN_ITEMS:
+                rr = await _fetch_reprompt(client, r.section, api_key, today, r.payload)
+                ts = datetime.now(ZoneInfo("Asia/Manila")).isoformat(timespec="seconds")
+                if rr is not None:
+                    new_items = rr.payload.get("news_items") or []
+                    max_rank = max((it.get("rank", 0) for it in items), default=0)
+                    for j, it in enumerate(new_items, start=1):
+                        it["rank"] = max_rank + j
+                    r.payload["news_items"] = items + new_items
+                    r.tokens_in += rr.tokens_in
+                    r.tokens_out += rr.tokens_out
+                    reprompt_log_lines.append(
+                        f"{ts}  {r.section}  reprompt  ok  "
+                        f"+{len(new_items)} items  "
+                        f"in={rr.tokens_in} out={rr.tokens_out} tok\n"
+                    )
+                else:
+                    reprompt_log_lines.append(
+                        f"{ts}  {r.section}  reprompt  WARN: failed; "
+                        f"keeping original {len(items)} items\n"
+                    )
 
     # Write raw files + log. Collect soft warnings.
     log_lines: list[str] = []
@@ -263,6 +349,7 @@ async def fetch_all(
     total_cost = sum(_estimate_cost(r.tokens_in, r.tokens_out) for r in results)
     wall = max(r.latency_s for r in results)
     log_lines.append(f"total: ~${total_cost:.3f}  wall: {wall:.1f}s\n")
+    log_lines.extend(reprompt_log_lines)
     with log_path.open("a") as f:
         f.writelines(log_lines)
 

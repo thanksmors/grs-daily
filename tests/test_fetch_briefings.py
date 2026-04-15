@@ -198,6 +198,98 @@ async def test_fetch_all_writes_raw_files_atomically(tmp_path, monkeypatch):
         assert "digest_section" in data
 
 
+def test_build_reprompt_request_has_conversation_thread():
+    fb = _load()
+    prior = {"digest_section": "S", "news_items": []}
+    req = fb.build_reprompt_request("p1", today=date(2026, 4, 15), prior_payload=prior)
+    msgs = req["messages"]
+    # system, user (original prompt), assistant (prior JSON), user (follow-up)
+    assert len(msgs) == 4
+    assert msgs[0]["role"] == "system"
+    assert msgs[1]["role"] == "user"
+    assert msgs[2]["role"] == "assistant"
+    assert json.loads(msgs[2]["content"]) == prior  # prior payload round-trips
+    assert msgs[3]["role"] == "user"
+    assert "not already covered" in msgs[3]["content"].lower()
+    # Response format and recency filter carry over from the original request
+    assert req["search_recency_filter"] == "week"
+    assert req["response_format"]["type"] == "json_schema"
+
+
+@pytest.mark.asyncio
+async def test_fetch_all_reprompts_when_below_threshold(tmp_path, monkeypatch):
+    fb = _load()
+    monkeypatch.setattr(fb, "BACKOFF_SECONDS", (0, 0, 0))
+    monkeypatch.setattr(fb, "REPROMPT_MIN_ITEMS", 16)  # trigger for fixture (20 items > 16, so no reprompt normally)
+
+    # Build a thin initial response with exactly 15 items (below threshold of 16)
+    def _thin_news_body(offset: int = 0):
+        items = [
+            {"rank": i, "published_date": "2026-04-14", "headline": f"H{i + offset}",
+             "category": "Macro", "summary": "A. B.", "sources": [f"https://e.com/{i + offset}"]}
+            for i in range(1, 16)
+        ]
+        payload = {"digest_section": "S", "news_items": items}
+        return {
+            "id": "t", "model": "sonar-pro",
+            "usage": {"prompt_tokens": 50, "completion_tokens": 200, "total_tokens": 250},
+            "choices": [{"index": 0, "finish_reason": "stop",
+                         "message": {"role": "assistant", "content": json.dumps(payload)}}],
+        }
+
+    call_counts: dict[str, int] = {}
+
+    def handler(request):
+        body = json.loads(request.content)
+        msgs = body.get("messages", [])
+        is_p4 = "events_and_opportunities" in body["response_format"]["json_schema"]["schema"]["properties"]
+        # Reprompt requests have 4 messages instead of 2
+        is_reprompt = len(msgs) == 4
+        key = ("p4" if is_p4 else "news") + ("+reprompt" if is_reprompt else "")
+        call_counts[key] = call_counts.get(key, 0) + 1
+        if is_p4:
+            return httpx.Response(200, json=_events_response_body())
+        if is_reprompt:
+            return httpx.Response(200, json=_thin_news_body(offset=100))
+        return httpx.Response(200, json=_thin_news_body())
+
+    transport = httpx.MockTransport(handler)
+    day = tmp_path / "2026-04" / "2026-04-15"
+    await fb.fetch_all(day=day, api_key="k", today=date(2026, 4, 15), transport=transport)
+
+    # All three news sections should have triggered a reprompt
+    assert call_counts.get("news+reprompt", 0) == 3
+    # Merged raw files should have 30 items (15 initial + 15 reprompt) for each news section
+    for sec in ("p1", "p2", "p3"):
+        data = json.loads((day / "raw" / f"{sec}.json").read_text())
+        assert len(data["news_items"]) == 30
+    # Reprompt items should have ranks continuing from 16 onward
+    data = json.loads((day / "raw" / "p1.json").read_text())
+    ranks = [it["rank"] for it in data["news_items"]]
+    assert min(ranks) == 1
+    assert max(ranks) == 30
+
+
+@pytest.mark.asyncio
+async def test_fetch_all_no_reprompt_when_above_threshold(tmp_path, monkeypatch):
+    """Fixture returns 20 items — above default threshold of 20 (not < 20) — no reprompt."""
+    fb = _load()
+    monkeypatch.setattr(fb, "BACKOFF_SECONDS", (0, 0, 0))
+    call_count = {"n": 0}
+
+    def handler(request):
+        body = json.loads(request.content)
+        call_count["n"] += 1
+        is_p4 = "events_and_opportunities" in body["response_format"]["json_schema"]["schema"]["properties"]
+        return httpx.Response(200, json=(_events_response_body() if is_p4 else _news_response_body()))
+
+    transport = httpx.MockTransport(handler)
+    day = tmp_path / "2026-04" / "2026-04-15"
+    await fb.fetch_all(day=day, api_key="k", today=date(2026, 4, 15), transport=transport)
+    # Only 4 initial calls, no reprompts
+    assert call_count["n"] == 4
+
+
 @pytest.mark.asyncio
 async def test_cli_skip_if_raw_complete(tmp_path, monkeypatch, capsys):
     fb = _load()
