@@ -1,11 +1,13 @@
-# Generated artifacts
-assets/p1.json
-assets/p2.json
-assets/p3.json
-assets/p4.json
-assets/brief-meta.json
-briefing.pdf
-*.pdf
+# Secrets
+.env
+
+# Per-run intermediate artifacts (PDFs are kept in git)
+briefings/**/raw/
+briefings/**/staged/
+briefings/**/run.log
+
+# Legacy assets symlink / staging (pre-automation; may exist transiently)
+assets/
 
 # Fonts (downloaded, not vendored)
 fonts/*
