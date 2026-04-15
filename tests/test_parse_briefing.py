@@ -228,3 +228,20 @@ def test_gemini_failure_falls_back_to_raw(tmp_path, monkeypatch):
 
     roundtrip = json.loads(src.read_text())
     assert roundtrip["news_items"][0]["summary"] == "s1"
+
+
+def test_events_truncated_to_seven(tmp_path):
+    pb = _load_parser()
+    fixture = {
+        "digest_section": "Events",
+        "events_and_opportunities": [
+            {"rank": i, "name": f"E{i}", "event_date": f"2099-01-{i:02d}",
+             "location": "x", "summary": "s", "link": "https://example.com"}
+            for i in range(1, 13)
+        ],
+    }
+    p = tmp_path / "p4.json"
+    p.write_text(json.dumps(fixture))
+    out = pb.load_events_section(p, brief_date="2026-01-01")
+    assert len(out["events_and_opportunities"]) == 7
+    assert [e["name"] for e in out["events_and_opportunities"]] == [f"E{i}" for i in range(1, 8)]
