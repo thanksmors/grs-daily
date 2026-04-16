@@ -37,7 +37,7 @@ BACKOFF_SECONDS = (2, 6, 18)
 # request for additional stories not already covered in the first batch.
 REPROMPT_MIN_ITEMS = 20
 
-SECTION_IDS = ("p1", "p2", "p3", "p4")
+SECTION_IDS = ("p1a", "p1b", "p2a", "p2b", "p3a", "p3b", "p4")
 
 
 def today_ph() -> date:
@@ -75,7 +75,7 @@ def build_request(section: str, today: date) -> dict[str, Any]:
         "return_images": False,
     }
 
-    if section in ("p1", "p2", "p3"):
+    if section in ("p1a", "p1b", "p2a", "p2b", "p3a", "p3b"):
         system = _prompt("_system_analyst")
         schema = _load_schema("news_section.json")
         base["search_recency_filter"] = "week"
@@ -90,7 +90,7 @@ def build_request(section: str, today: date) -> dict[str, Any]:
     else:
         raise ValueError(f"unknown section: {section}")
 
-    if section in ("p2", "p3"):
+    if section in ("p2a", "p2b", "p3a", "p3b"):
         base["web_search_options"] = {"user_location": {"country": "PH"}}
 
     base["response_format"] = {
@@ -372,7 +372,7 @@ async def run(
     except FetchError as e:
         print(f"[fetch] ERROR: {e}", file=sys.stderr)
         return 2
-    print(f"[fetch] wrote 4 files → {day}/raw")
+    print(f"[fetch] wrote 7 files → {day}/raw")
     return 0
 
 

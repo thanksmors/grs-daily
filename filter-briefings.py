@@ -28,8 +28,15 @@ from lib.youtube import SubCache, filter_item_sources
 
 
 BRIEFINGS = ROOT / "briefings"
-NEWS_SECTIONS = ("p1", "p2", "p3")
-ALL_SECTIONS = ("p1", "p2", "p3", "p4")
+NEWS_SECTIONS = ("p1a", "p1b", "p2a", "p2b", "p3a", "p3b")
+ALL_SECTIONS = ("p1a", "p1b", "p2a", "p2b", "p3a", "p3b", "p4")
+
+# Maps merged output section → (sub_a, sub_b, digest_section_title)
+SECTION_MERGE = {
+    "p1": ("p1a", "p1b", "Global Macro, Vietnam & Risk Watch"),
+    "p2": ("p2a", "p2b", "Philippine Core Operations & Finance"),
+    "p3": ("p3a", "p3b", "Philippine Real Estate & Tourism Assets"),
+}
 
 
 def today_ph() -> date:
@@ -151,6 +158,15 @@ async def run(
         p4_data = json.loads(p4_path.read_text())
         _atomic_write_json(filtered_dir / "p4.json", p4_data)
         _log(log_path, f"p4: {len(p4_data.get('events_and_opportunities') or [])} items (passthrough)")
+
+    # Merge sub-section pairs into unified p1/p2/p3 for parse-briefing.py
+    for merged_name, (sub_a, sub_b, digest_title) in SECTION_MERGE.items():
+        items_a = json.loads((filtered_dir / f"{sub_a}.json").read_text()).get("news_items") or []
+        items_b = json.loads((filtered_dir / f"{sub_b}.json").read_text()).get("news_items") or []
+        merged_items = items_a + items_b
+        out = {"digest_section": digest_title, "news_items": merged_items}
+        _atomic_write_json(filtered_dir / f"{merged_name}.json", out)
+        _log(log_path, f"{merged_name}: merged {len(items_a)} + {len(items_b)} = {len(merged_items)} items")
 
     return 0
 

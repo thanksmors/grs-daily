@@ -25,12 +25,12 @@ def test_day_dir_layout():
     assert out == Path("/tmp/briefings/2026-04/2026-04-15")
 
 
-def test_raw_exists_requires_all_four(tmp_path):
+def test_raw_exists_requires_all_sections(tmp_path):
     fb = _load()
     day = tmp_path / "2026-04" / "2026-04-15"
     (day / "raw").mkdir(parents=True)
-    # Only 3 of 4 present
-    for n in ("p1", "p2", "p3"):
+    # Only 6 of 7 present
+    for n in ("p1a", "p1b", "p2a", "p2b", "p3a", "p3b"):
         (day / "raw" / f"{n}.json").write_text("{}")
     assert fb.raw_is_complete(day) is False
     (day / "raw" / "p4.json").write_text("{}")
@@ -46,7 +46,7 @@ def test_today_ph_returns_manila_date(monkeypatch):
 
 def test_build_request_p1_has_week_recency_and_news_schema():
     fb = _load()
-    req = fb.build_request("p1", today=date(2026, 4, 15))
+    req = fb.build_request("p1a", today=date(2026, 4, 15))
     assert req["model"] == "sonar-pro"
     assert req["search_recency_filter"] == "week"
     assert req["response_format"]["type"] == "json_schema"
@@ -55,13 +55,13 @@ def test_build_request_p1_has_week_recency_and_news_schema():
     assert req["messages"][0]["role"] == "system"
     assert "analyst" in req["messages"][0]["content"].lower()
     assert req["messages"][1]["role"] == "user"
-    assert "Global Macro" in req["messages"][1]["content"]
+    assert "Global Economy" in req["messages"][1]["content"]
     assert "web_search_options" not in req
 
 
 def test_build_request_p2_includes_ph_user_location():
     fb = _load()
-    req = fb.build_request("p2", today=date(2026, 4, 15))
+    req = fb.build_request("p2a", today=date(2026, 4, 15))
     assert req["web_search_options"]["user_location"]["country"] == "PH"
     assert req["search_recency_filter"] == "week"
 
@@ -138,7 +138,7 @@ async def test_fetch_section_returns_validated_payload(monkeypatch):
 
     transport = httpx.MockTransport(handler)
     async with httpx.AsyncClient(transport=transport) as client:
-        result = await fb.fetch_section(client, "p1", api_key="k", today=date(2026, 4, 15))
+        result = await fb.fetch_section(client, "p1a", api_key="k", today=date(2026, 4, 15))
     assert result.payload["news_items"][0]["headline"] == "H1"
     assert result.retries == 0
     assert result.tokens_out == 500
@@ -158,7 +158,7 @@ async def test_fetch_section_retries_on_5xx_then_succeeds(monkeypatch):
 
     transport = httpx.MockTransport(handler)
     async with httpx.AsyncClient(transport=transport) as client:
-        result = await fb.fetch_section(client, "p1", api_key="k", today=date(2026, 4, 15))
+        result = await fb.fetch_section(client, "p1a", api_key="k", today=date(2026, 4, 15))
     assert calls["n"] == 3
     assert result.retries == 2
 
@@ -174,7 +174,7 @@ async def test_fetch_section_gives_up_after_max_retries(monkeypatch):
     transport = httpx.MockTransport(handler)
     async with httpx.AsyncClient(transport=transport) as client:
         with pytest.raises(fb.FetchError):
-            await fb.fetch_section(client, "p1", api_key="k", today=date(2026, 4, 15))
+            await fb.fetch_section(client, "p1a", api_key="k", today=date(2026, 4, 15))
 
 
 @pytest.mark.asyncio
@@ -201,7 +201,7 @@ async def test_fetch_all_writes_raw_files_atomically(tmp_path, monkeypatch):
 def test_build_reprompt_request_has_conversation_thread():
     fb = _load()
     prior = {"digest_section": "S", "news_items": []}
-    req = fb.build_reprompt_request("p1", today=date(2026, 4, 15), prior_payload=prior)
+    req = fb.build_reprompt_request("p1a", today=date(2026, 4, 15), prior_payload=prior)
     msgs = req["messages"]
     # system, user (original prompt), assistant (prior JSON), user (follow-up)
     assert len(msgs) == 4
@@ -257,14 +257,14 @@ async def test_fetch_all_reprompts_when_below_threshold(tmp_path, monkeypatch):
     day = tmp_path / "2026-04" / "2026-04-15"
     await fb.fetch_all(day=day, api_key="k", today=date(2026, 4, 15), transport=transport)
 
-    # All three news sections should have triggered a reprompt
-    assert call_counts.get("news+reprompt", 0) == 3
+    # All six news sections should have triggered a reprompt
+    assert call_counts.get("news+reprompt", 0) == 6
     # Merged raw files should have 30 items (15 initial + 15 reprompt) for each news section
-    for sec in ("p1", "p2", "p3"):
+    for sec in ("p1a", "p1b", "p2a", "p2b", "p3a", "p3b"):
         data = json.loads((day / "raw" / f"{sec}.json").read_text())
         assert len(data["news_items"]) == 30
     # Reprompt items should have ranks continuing from 16 onward
-    data = json.loads((day / "raw" / "p1.json").read_text())
+    data = json.loads((day / "raw" / "p1a.json").read_text())
     ranks = [it["rank"] for it in data["news_items"]]
     assert min(ranks) == 1
     assert max(ranks) == 30
@@ -286,8 +286,8 @@ async def test_fetch_all_no_reprompt_when_above_threshold(tmp_path, monkeypatch)
     transport = httpx.MockTransport(handler)
     day = tmp_path / "2026-04" / "2026-04-15"
     await fb.fetch_all(day=day, api_key="k", today=date(2026, 4, 15), transport=transport)
-    # Only 4 initial calls, no reprompts
-    assert call_count["n"] == 4
+    # Only 7 initial calls, no reprompts
+    assert call_count["n"] == 7
 
 
 @pytest.mark.asyncio

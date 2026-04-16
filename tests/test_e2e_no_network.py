@@ -56,7 +56,7 @@ def test_full_pipeline_with_mocks(tmp_path, monkeypatch):
     assert rc == 0
 
     day = tmp_path / "2026-04" / "2026-04-15"
-    for n in ("p1", "p2", "p3", "p4"):
+    for n in ("p1a", "p1b", "p2a", "p2b", "p3a", "p3b", "p4"):
         assert (day / "raw" / f"{n}.json").exists()
 
     # Stage 2: filter
@@ -65,7 +65,8 @@ def test_full_pipeline_with_mocks(tmp_path, monkeypatch):
         yt_api_key="yt-key", transport=yt_transport,
     ))
     assert rc == 0
-    for n in ("p1", "p2", "p3", "p4"):
+    # Sub-sections are filtered individually, then merged into p1/p2/p3
+    for n in ("p1a", "p1b", "p2a", "p2b", "p3a", "p3b", "p1", "p2", "p3", "p4"):
         assert (day / "filtered" / f"{n}.json").exists()
 
     # Stage 3: parse with --no-rewrite (doesn't need a Gemini mock)
