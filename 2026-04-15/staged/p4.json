@@ -1,0 +1,55 @@
+{
+  "digest_section": "Strategic Expos, Trade Events & Export Opportunities",
+  "events_and_opportunities": [
+    {
+      "rank": 7,
+      "name": "FHA Food & Hospitality Asia",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-04-21",
+      "location": "Singapore Expo, Singapore",
+      "summary": "Leading food and hospitality expo highlights health foods, tourism synergies, and supply chain for e-commerce integration.",
+      "link": "https://www.ttgasia.com"
+    },
+    {
+      "rank": 8,
+      "name": "Guangzhou International Travel Fair (GITF)",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-04-21",
+      "location": "Canton Fair Complex, Guangzhou, China",
+      "summary": "Massive travel fair opens tourism partnerships and export corridors for Philippine products to China market.",
+      "link": "https://www.ttgasia.com"
+    },
+    {
+      "rank": 5,
+      "name": "Seafood Expo Asia",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-09-02",
+      "location": "Sands Expo & Convention Centre, Singapore",
+      "summary": "Major seafood trade expo links suppliers and buyers, offering health food export opportunities from Philippines.",
+      "link": "https://www.seafoodexpo.com"
+    },
+    {
+      "rank": 4,
+      "name": "9th Hospitality Philippines Conference",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-09-09",
+      "location": "Marriott, Manila, Philippines",
+      "summary": "Key Philippine event for hospitality leaders drives tourism, real estate, and hotel investments with local networking.",
+      "link": "https://www.ttgasia.com"
+    },
+    {
+      "rank": 11,
+      "name": "IT&CM Asia & CTW AP",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-09-22",
+      "location": "Bangkok, Thailand",
+      "summary": "MICE and travel event builds regional networks for e-commerce, martech, and hospitality expansions.",
+      "link": "https://www.ttgasia.com"
+    }
+  ]
+}

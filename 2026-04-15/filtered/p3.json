@@ -1,0 +1,50 @@
+{
+  "digest_section": "Philippine Real Estate & Tourism Assets",
+  "news_items": [
+    {
+      "rank": 1,
+      "published_date": "2026-04-15",
+      "headline": "BGC Luxury Condo Tower Sells Out Pre-Launch Units at PHP 500K/sqm Peak",
+      "category": "Metro Manila Residential Real Estate",
+      "summary": "**Ayala Land** sold out its 60-story BGC tower in 48 hours, achieving peak prices of **PHP 500K/sqm**. This rapid absorption has prompted the developer to accelerate two additional luxury launches for **Q3 2026**.",
+      "sources": [
+        "https://www.ayalaland.com.ph/news/bgc-tower-soldout",
+        "https://www.philstar.com/business/2026/04/15/bgc-condo-boom"
+      ],
+      "score": 96
+    },
+    {
+      "rank": 14,
+      "published_date": "2026-04-15",
+      "headline": "PPC Expands Puerto Princesa Airport Runway for Jumbo Jets",
+      "category": "Palawan & El Nido Tourism",
+      "summary": "A **PHP 5B** runway extension at **Puerto Princesa Airport** now enables direct jumbo jet flights, with arrivals projected to increase by **25%**. The upgrade is expected to significantly boost regional resort valuations and tourism activity.",
+      "sources": [
+        "https://www.pna.gov.ph/articles/2026/04/15/pps-airport-upgrade"
+      ],
+      "score": 92
+    },
+    {
+      "rank": 8,
+      "published_date": "2026-04-15",
+      "headline": "BGC Grade-A Office Vacancy Falls to 8%, Rents Climb to PHP 1,800/sqm",
+      "category": "Metro Manila Commercial Real Estate",
+      "summary": "BGC Grade-A office vacancy fell to **8%** as prime rents climbed to **PHP 1,800/sqm**. Sustained demand from tech tenants drove a notable **9% YoY** rental growth in the district.",
+      "sources": [
+        "https://www.jll.com.ph/market-dynamics/bgc-q1-2026"
+      ],
+      "score": 88
+    },
+    {
+      "rank": 21,
+      "published_date": "2026-04-15",
+      "headline": "Siargao Airport Terminal Doubles Capacity for Surf Season",
+      "category": "Siargao & Boracay Tourism",
+      "summary": "**Siargao Airport** doubled its annual capacity to **1M passengers** with a new terminal opening for the surf season. The expansion is designed to reduce travel delays by **50%** and surge local hospitality bookings.",
+      "sources": [
+        "https://www.caap.gov.ph/news/siargao-terminal"
+      ],
+      "score": 85
+    }
+  ]
+}

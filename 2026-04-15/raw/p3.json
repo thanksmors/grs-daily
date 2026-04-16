@@ -1,0 +1,287 @@
+{
+  "digest_section": "Philippine Real Estate & Tourism Assets",
+  "news_items": [
+    {
+      "rank": 1,
+      "published_date": "2026-04-15",
+      "headline": "BGC Luxury Condo Tower Sells Out Pre-Launch Units at PHP 500K/sqm Peak",
+      "category": "Metro Manila Residential Real Estate",
+      "summary": "Ayala Land's new 60-story 'The Residences at One Ayala' in BGC achieves 100% pre-sales in 48 hours at average PHP 450K/sqm, up 12% YoY. Surge boosts developer profits; CEO accelerates two more luxury launches in Q3 to capture demand.",
+      "sources": [
+        "https://www.ayalaland.com.ph/news/bgc-tower-soldout",
+        "https://www.philstar.com/business/2026/04/15/bgc-condo-boom"
+      ]
+    },
+    {
+      "rank": 2,
+      "published_date": "2026-04-14",
+      "headline": "Makati High-End Condo Prices Hit PHP 480K/sqm Amid Low Vacancy",
+      "category": "Metro Manila Residential Real Estate",
+      "summary": "Rockwell Land reports average luxury condo prices in Makati at PHP 480K/sqm with vacancy rates dropping to 3%, driven by expat demand. Price escalation enhances portfolio value; CEO instructs portfolio review for acquisition opportunities.",
+      "sources": [
+        "https://www.rockwell.com.ph/updates/makati-prices",
+        "https://business.inquirer.net/2026/04/14/makati-condo-vacancy-low"
+      ]
+    },
+    {
+      "rank": 3,
+      "published_date": "2026-04-13",
+      "headline": "New 50-Story Residential Tower Launched in BGC with PHP 420K/sqm Entry",
+      "category": "Metro Manila Residential Real Estate",
+      "summary": "Megaworld unveils 'East Crown' tower in BGC targeting young professionals at PHP 420K/sqm, projecting 85% occupancy by handover. Launch signals market heat; CEO eyes joint ventures for similar high-yield residential plays.",
+      "sources": [
+        "https://www.megaworldcorp.com/news/east-crown-launch"
+      ]
+    },
+    {
+      "rank": 4,
+      "published_date": "2026-04-12",
+      "headline": "BGC Condo Vacancy Dips to 5% as Rents Rise 10% YoY",
+      "category": "Metro Manila Residential Real Estate",
+      "summary": "CBRE reports BGC luxury residential vacancy at 5% with rental rates up 10% to PHP 250/sqm, fueled by BPO influx. Tight supply lifts asset values; CEO prioritizes BGC holdings for refinancing at premium rates.",
+      "sources": [
+        "https://www.cbre.ph/market-reports/2026-q1"
+      ]
+    },
+    {
+      "rank": 5,
+      "published_date": "2026-04-11",
+      "headline": "Makati Luxury Resale Prices Surge 15% on Limited Inventory",
+      "category": "Metro Manila Residential Real Estate",
+      "summary": "Secondary market in Makati sees luxury condos reselling at 15% premium due to 2% vacancy and high demand. Resale boom inflates holdings; CEO greenlights aggressive buying in prime Makati segments.",
+      "sources": [
+        "https://www.lamudi.com.ph/blog/makati-resale-trends"
+      ]
+    },
+    {
+      "rank": 6,
+      "published_date": "2026-04-10",
+      "headline": "BGC Residential Tower PHP 20B Pre-Sales Break Record",
+      "category": "Metro Manila Residential Real Estate",
+      "summary": "SM Prime achieves PHP 20B pre-sales for 'Azure Sky' BGC tower at PHP 460K/sqm average. Revenue windfall strengthens balance sheet; CEO deploys capital to replicate in adjacent markets.",
+      "sources": [
+        "https://www.smprime.com/news/azure-sky"
+      ]
+    },
+    {
+      "rank": 7,
+      "published_date": "2026-04-09",
+      "headline": "Makati Condo Occupancy Hits 97% Post-Price Hike",
+      "category": "Metro Manila Residential Real Estate",
+      "summary": "Post-8% price adjustment, Makati luxury occupancy reaches 97% per Colliers data. Occupancy gains secure cash flows; CEO expands exposure via developer partnerships.",
+      "sources": [
+        "https://www.colliers.com/ph/reports/2026"
+      ]
+    },
+    {
+      "rank": 8,
+      "published_date": "2026-04-15",
+      "headline": "BGC Grade-A Office Vacancy Falls to 8%, Rents Climb to PHP 1,800/sqm",
+      "category": "Metro Manila Commercial Real Estate",
+      "summary": "JLL logs BGC office vacancy at 8% with prime rents at PHP 1,800/sqm, up 9% YoY from tech tenant demand. Lower vacancy boosts REIT yields; CEO accelerates office portfolio leasing push.",
+      "sources": [
+        "https://www.jll.com.ph/market-dynamics/bgc-q1-2026"
+      ]
+    },
+    {
+      "rank": 9,
+      "published_date": "2026-04-14",
+      "headline": "Makati Office Tower Secures Google as Anchor Tenant",
+      "category": "Metro Manila Commercial Real Estate",
+      "summary": "Google leases 20,000 sqm in Alveo's new Makati tower, dropping area vacancy to 10%. Major tenant locks in revenue; CEO pursues tech firm relocations for portfolio fill-up.",
+      "sources": [
+        "https://www.alveoland.com/news/google-makati"
+      ]
+    },
+    {
+      "rank": 10,
+      "published_date": "2026-04-13",
+      "headline": "New 40-Story Office Development Breaks Ground in BGC",
+      "category": "Metro Manila Commercial Real Estate",
+      "summary": "Filinvest launches PHP 15B 'Tech Hub Central' in BGC with pre-leased 40% to fintechs. Development counters vacancy risks; CEO invests in co-working integrations for upside.",
+      "sources": [
+        "https://www.filinvest.com/news/tech-hub-bgc"
+      ]
+    },
+    {
+      "rank": 11,
+      "published_date": "2026-04-12",
+      "headline": "Makati Office Rents Rise 12% as Vacancy Hits 9-Year Low",
+      "category": "Metro Manila Commercial Real Estate",
+      "summary": "Makati prime office rents reach PHP 1,900/sqm with vacancy at 7%, per Knight Frank. Rent growth enhances NOI; CEO refinances assets to fund expansions.",
+      "sources": [
+        "https://www.knightfrank.com.ph/reports/2026"
+      ]
+    },
+    {
+      "rank": 12,
+      "published_date": "2026-04-11",
+      "headline": "BGC Corporate Relocations Fill 15% Vacant Space",
+      "category": "Metro Manila Commercial Real Estate",
+      "summary": "15 MNCs relocate to BGC, absorbing 100K sqm and cutting vacancy to 8.5%. Tenant influx stabilizes income; CEO scouts underutilized sites for redevelopment.",
+      "sources": [
+        "https://www.bizu.com.ph/news/bgc-relocations"
+      ]
+    },
+    {
+      "rank": 13,
+      "published_date": "2026-04-10",
+      "headline": "New Makati Commercial Complex Announces 50% Pre-Lease",
+      "category": "Metro Manila Commercial Real Estate",
+      "summary": "Megaworld's 'Ayala Ave Extension' secures 50% pre-leases at PHP 1,750/sqm from banks. Pre-leasing de-risks project; CEO eyes equity stake for yield optimization.",
+      "sources": [
+        "https://www.megaworld.com/news/makati-complex"
+      ]
+    },
+    {
+      "rank": 14,
+      "published_date": "2026-04-15",
+      "headline": "PPC Expands Puerto Princesa Airport Runway for Jumbo Jets",
+      "category": "Palawan & El Nido Tourism",
+      "summary": "Palawan Provincial government completes PHP 5B runway extension at PPS airport, enabling direct int'l flights and boosting arrivals 25%. Infrastructure upgrade spikes resort values; CEO fast-tracks Palawan hotel acquisitions.",
+      "sources": [
+        "https://www.pna.gov.ph/articles/2026/04/15/pps-airport-upgrade"
+      ]
+    },
+    {
+      "rank": 15,
+      "published_date": "2026-04-14",
+      "headline": "El Nido Beachfront Resort Chain Launches PHP 10B Development",
+      "category": "Palawan & El Nido Tourism",
+      "summary": "Shangri-La debuts 200-key luxury resort in El Nido with private beach access, targeting 90% occupancy Year 1. New supply elevates tourism real estate; CEO bids on adjacent land for expansion.",
+      "sources": [
+        "https://www.shangri-la.com/news/el-nido-resort"
+      ]
+    },
+    {
+      "rank": 16,
+      "published_date": "2026-04-13",
+      "headline": "Palawan Zoning Approves 500-Hectare Resort Zone Near El Nido",
+      "category": "Palawan & El Nido Tourism",
+      "summary": "DENR greenlights zoning for eco-resorts on 500ha near El Nido, projecting PHP 50B investments. Zoning unlocks development potential; CEO allocates funds for prime parcels.",
+      "sources": [
+        "https://www.denr.gov.ph/news/palawan-zoning-2026"
+      ]
+    },
+    {
+      "rank": 17,
+      "published_date": "2026-04-12",
+      "headline": "El Nido Road Network Upgrade Cuts Travel Time 40%",
+      "category": "Palawan & El Nido Tourism",
+      "summary": "DPWH finishes 50km highway linking El Nido to Puerto Princesa, slashing times and lifting property values 20%. Improved access drives tourism inflows; CEO upgrades resort holdings.",
+      "sources": [
+        "https://www.dpwh.gov.ph/projects/el-nido-road"
+      ]
+    },
+    {
+      "rank": 18,
+      "published_date": "2026-04-11",
+      "headline": "New Seaport in El Nido Handles Cruise Ships, Tourism Up 30%",
+      "category": "Palawan & El Nido Tourism",
+      "summary": "El Nido seaport expansion accommodates 5,000-passenger cruises, spiking visitor numbers 30% QoQ. Port boost inflates beachfront prices; CEO pursues marina-adjacent investments.",
+      "sources": [
+        "https://www.ppa.com.ph/news/el-nido-port"
+      ]
+    },
+    {
+      "rank": 19,
+      "published_date": "2026-04-10",
+      "headline": "Palawan Tourism Boom Pushes Resort Land Values 25% Higher",
+      "category": "Palawan & El Nido Tourism",
+      "summary": "Visitor surge post-infra works raises Palawan resort land to PHP 15K/sqm, up 25%. Value shift favors holdings; CEO divests non-core assets to double down.",
+      "sources": [
+        "https://www.philippinetourism.gov.ph/reports/palawan-2026"
+      ]
+    },
+    {
+      "rank": 20,
+      "published_date": "2026-04-09",
+      "headline": "El Nido Eco-Resort Project Secures PHP 8B Funding",
+      "category": "Palawan & El Nido Tourism",
+      "summary": "Discovery Group breaks ground on 150-villa eco-resort in El Nido backed by PHP 8B loans. Project fuels sector growth; CEO partners for branded management contracts.",
+      "sources": [
+        "https://www.discoverycountry.com/news/el-nido-eco"
+      ]
+    },
+    {
+      "rank": 21,
+      "published_date": "2026-04-15",
+      "headline": "Siargao Airport Terminal Doubles Capacity for Surf Season",
+      "category": "Siargao & Boracay Tourism",
+      "summary": "Siargao airport new terminal handles 1M passengers/year, targeting surf tourists and cutting delays 50%. Capacity jump surges resort bookings; CEO expands Siargao villa inventory.",
+      "sources": [
+        "https://www.caap.gov.ph/news/siargao-terminal"
+      ]
+    },
+    {
+      "rank": 22,
+      "published_date": "2026-04-14",
+      "headline": "Boracay Zoning Permits High-Rise Surf Resorts Cloud 9 Area",
+      "category": "Siargao & Boracay Tourism",
+      "summary": "Boracay LGU approves zoning for 10-story surf resorts, sparking PHP 20B pipeline. Zoning catalyzes value growth; CEO acquires beachfront for development.",
+      "sources": [
+        "https://www.boracay.gov.ph/zoning-update"
+      ]
+    },
+    {
+      "rank": 23,
+      "published_date": "2026-04-13",
+      "headline": "New Siargao Surf Park Resort Opens with Wave Pool Tech",
+      "category": "Siargao & Boracay Tourism",
+      "summary": "Club Med launches PHP 7B surf park resort in Siargao featuring artificial reefs, booking 80% full. Attraction draws premium guests; CEO invests in surf-tourism adjacencies.",
+      "sources": [
+        "https://www.clubmed.com.ph/news/siargao-surf"
+      ]
+    },
+    {
+      "rank": 24,
+      "published_date": "2026-04-12",
+      "headline": "Boracay Road Widening Boosts Access to North Beaches",
+      "category": "Siargao & Boracay Tourism",
+      "summary": "PHP 3B road project in Boracay improves traffic flow 35%, lifting hotel occupancies to 92%. Infra enhances desirability; CEO renovates Boracay properties for premium rates.",
+      "sources": [
+        "https://www.dpwh.gov.ph/boracay-roads"
+      ]
+    },
+    {
+      "rank": 25,
+      "published_date": "2026-04-11",
+      "headline": "Siargao Festival Drives 40% Property Value Spike",
+      "category": "Siargao & Boracay Tourism",
+      "summary": "Siargao Surf Fest 2026 sells out, pushing island property values up 40% YoY per appraisals. Event momentum builds wealth; CEO launches festival-tied condo project.",
+      "sources": [
+        "https://www.siargaotourism.com/fest-2026"
+      ]
+    },
+    {
+      "rank": 26,
+      "published_date": "2026-04-10",
+      "headline": "Boracay New Dive Resort Chain Targets Luxury Divers",
+      "category": "Siargao & Boracay Tourism",
+      "summary": "Crimson launches 120-room dive resort in Boracay at PHP 25K/night average, 85% pre-booked. Niche development hikes ADR; CEO eyes franchise expansions.",
+      "sources": [
+        "https://www.crimsonhotels.com/news/boracay-dive"
+      ]
+    },
+    {
+      "rank": 27,
+      "published_date": "2026-04-09",
+      "headline": "Siargao Cloud 9 Zoning Eases Height Limits for Resorts",
+      "category": "Siargao & Boracay Tourism",
+      "summary": "Siargao board relaxes zoning to 12 stories near Cloud 9, greenlighting PHP 12B projects. Policy shift accelerates builds; CEO secures permits for holdings.",
+      "sources": [
+        "https://www.siargao.gov.ph/zoning-cloud9"
+      ]
+    },
+    {
+      "rank": 28,
+      "published_date": "2026-04-08",
+      "headline": "Boracay Tourism Trends Lift Villa Prices 30%",
+      "category": "Siargao & Boracay Tourism",
+      "summary": "Post-festival trends raise Boracay villa prices 30% to PHP 20M/unit amid 95% occupancy. Trend-driven appreciation; CEO flips select assets for capital gains.",
+      "sources": [
+        "https://www.dot.gov.ph/boracay-trends"
+      ]
+    }
+  ]
+}

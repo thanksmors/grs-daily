@@ -1,0 +1,135 @@
+[fetch] wrote 4 files → /home/claude-team/mors/grs-daily/briefings/2026-04/2026-04-16/raw
+[filter] p1: 35 → 35 items (yt: 0 removed, 0 dropped; intra-day: 0 merged; cross-day: 0 dropped)
+[filter] p2: 35 → 35 items (yt: 0 removed, 0 dropped; intra-day: 0 merged; cross-day: 0 dropped)
+[filter] p3: 30 → 30 items (yt: 0 removed, 0 dropped; intra-day: 0 merged; cross-day: 0 dropped)
+[filter] p4: 12 items (passthrough)
+[parse-briefing] staged 4 files + meta → /home/claude-team/mors/grs-daily/briefings/2026-04/2026-04-16/staged
+warning: unknown font family: helvetica neue
+    ┌─ typst-template.typ:104:11
+    │
+104 │   font:    brand.font-serif,
+    │            ^^^^^^^^^^^^^^^^
+
+warning: unknown font family: helvetica neue
+   ┌─ typst-template.typ:35:14
+   │
+35 │     font:     brand.font-serif,
+   │               ^^^^^^^^^^^^^^^^
+
+warning: unknown font family: helvetica neue
+   ┌─ typst-template.typ:44:14
+   │
+44 │     font:     brand.font-sans,
+   │               ^^^^^^^^^^^^^^^
+
+warning: unknown font family: jetbrains mono
+   ┌─ typst-template.typ:70:18
+   │
+70 │         font:     brand.font-mono,
+   │                   ^^^^^^^^^^^^^^^
+
+warning: unknown font family: sf mono
+   ┌─ typst-template.typ:70:18
+   │
+70 │         font:     brand.font-mono,
+   │                   ^^^^^^^^^^^^^^^
+
+warning: unknown font family: menlo
+   ┌─ typst-template.typ:70:18
+   │
+70 │         font:     brand.font-mono,
+   │                   ^^^^^^^^^^^^^^^
+
+warning: unknown font family: jetbrains mono
+   ┌─ typst-template.typ:75:18
+   │
+75 │         font:     brand.font-mono,
+   │                   ^^^^^^^^^^^^^^^
+
+warning: unknown font family: sf mono
+   ┌─ typst-template.typ:75:18
+   │
+75 │         font:     brand.font-mono,
+   │                   ^^^^^^^^^^^^^^^
+
+warning: unknown font family: menlo
+   ┌─ typst-template.typ:75:18
+   │
+75 │         font:     brand.font-mono,
+   │                   ^^^^^^^^^^^^^^^
+
+warning: unknown font family: jetbrains mono
+   ┌─ typst-template.typ:83:20
+   │
+83 │           font:     brand.font-mono,
+   │                     ^^^^^^^^^^^^^^^
+
+warning: unknown font family: sf mono
+   ┌─ typst-template.typ:83:20
+   │
+83 │           font:     brand.font-mono,
+   │                     ^^^^^^^^^^^^^^^
+
+warning: unknown font family: menlo
+   ┌─ typst-template.typ:83:20
+   │
+83 │           font:     brand.font-mono,
+   │                     ^^^^^^^^^^^^^^^
+
+warning: unknown font family: helvetica neue
+    ┌─ typst-common.typ:116:14
+    │
+116 │     font:     brand.font-serif,
+    │               ^^^^^^^^^^^^^^^^
+
+warning: unknown font family: helvetica neue
+    ┌─ typst-common.typ:160:16
+    │
+160 │       font:     brand.font-sans,
+    │                 ^^^^^^^^^^^^^^^
+
+warning: unknown font family: jetbrains mono
+    ┌─ typst-common.typ:132:14
+    │
+132 │     font:     brand.font-mono,
+    │               ^^^^^^^^^^^^^^^
+
+warning: unknown font family: sf mono
+    ┌─ typst-common.typ:132:14
+    │
+132 │     font:     brand.font-mono,
+    │               ^^^^^^^^^^^^^^^
+
+warning: unknown font family: menlo
+    ┌─ typst-common.typ:132:14
+    │
+132 │     font:     brand.font-mono,
+    │               ^^^^^^^^^^^^^^^
+
+warning: unknown font family: helvetica neue
+    ┌─ typst-template.typ:123:12
+    │
+123 │       font: brand.font-sans,
+    │             ^^^^^^^^^^^^^^^
+
+warning: unknown font family: jetbrains mono
+    ┌─ typst-template.typ:136:14
+    │
+136 │         font: brand.font-mono,
+    │               ^^^^^^^^^^^^^^^
+
+warning: unknown font family: sf mono
+    ┌─ typst-template.typ:136:14
+    │
+136 │         font: brand.font-mono,
+    │               ^^^^^^^^^^^^^^^
+
+warning: unknown font family: menlo
+    ┌─ typst-template.typ:136:14
+    │
+136 │         font: brand.font-mono,
+    │               ^^^^^^^^^^^^^^^
+
+Done: briefings/2026-04/2026-04-16/briefing.pdf (2 pages)
+Done: briefings/2026-04/2026-04-16/briefing-spillover.pdf (1 pages)
+[send-briefing] sent to 4 recipient(s)

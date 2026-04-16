@@ -1,0 +1,37 @@
+2026-04-16T03:03:21+08:00  [filter] p1 intra-day merged item rank=14 'Vietnam Approves 100% Foreign Ownership in E-commerce Logist' (2026-04-10) into rank=11 'Vietnam Eases FDI Rules for Foreign Holding Cos in Tech and ' (2026-04-13) jaccard=0.20
+2026-04-16T03:03:21+08:00  [filter] p1: 30 → 26 items (yt: 3 removed, 3 dropped; intra-day: 1 merged; cross-day: 0 dropped)
+2026-04-16T03:03:22+08:00  [filter] p2 intra-day merged item rank=24 'Citi MD Predicts Prolonged Economic Drag from Iran Tensions' (2026-04-09) into rank=14 'Citigroup Expert Details Iran War's Direct Hit on PH Growth' (2026-04-09) jaccard=0.20
+2026-04-16T03:03:22+08:00  [filter] p2: 30 → 17 items (yt: 15 removed, 12 dropped; intra-day: 1 merged; cross-day: 0 dropped)
+2026-04-16T03:03:22+08:00  [filter] p3: 30 → 30 items (yt: 0 removed, 0 dropped; intra-day: 0 merged; cross-day: 0 dropped)
+2026-04-16T03:03:22+08:00  [filter] p4: 12 items (passthrough)
+2026-04-16T03:07:10+08:00  [rewrite] done: 73/73 ok lat=225.4s
+2026-04-16T03:08:29+08:00  [filter] p1 intra-day merged item rank=14 'Vietnam Approves 100% Foreign Ownership in E-commerce Logist' (2026-04-10) into rank=11 'Vietnam Eases FDI Rules for Foreign Holding Cos in Tech and ' (2026-04-13) jaccard=0.20
+2026-04-16T03:08:29+08:00  [filter] p1: 30 → 26 items (yt: 3 removed, 3 dropped; intra-day: 1 merged; cross-day: 0 dropped)
+2026-04-16T03:08:29+08:00  [filter] p2 intra-day merged item rank=24 'Citi MD Predicts Prolonged Economic Drag from Iran Tensions' (2026-04-09) into rank=14 'Citigroup Expert Details Iran War's Direct Hit on PH Growth' (2026-04-09) jaccard=0.20
+2026-04-16T03:08:29+08:00  [filter] p2: 30 → 17 items (yt: 15 removed, 12 dropped; intra-day: 1 merged; cross-day: 0 dropped)
+2026-04-16T03:08:29+08:00  [filter] p3: 30 → 30 items (yt: 0 removed, 0 dropped; intra-day: 0 merged; cross-day: 0 dropped)
+2026-04-16T03:08:29+08:00  [filter] p4: 12 items (passthrough)
+2026-04-16T03:10:39+08:00  [filter] p1 intra-day merged item rank=14 'Vietnam Approves 100% Foreign Ownership in E-commerce Logist' (2026-04-10) into rank=11 'Vietnam Eases FDI Rules for Foreign Holding Cos in Tech and ' (2026-04-13) jaccard=0.20
+2026-04-16T03:10:39+08:00  [filter] p1: 30 → 26 items (yt: 3 removed, 3 dropped; intra-day: 1 merged; cross-day: 0 dropped)
+2026-04-16T03:10:40+08:00  [filter] p2 intra-day merged item rank=24 'Citi MD Predicts Prolonged Economic Drag from Iran Tensions' (2026-04-09) into rank=14 'Citigroup Expert Details Iran War's Direct Hit on PH Growth' (2026-04-09) jaccard=0.20
+2026-04-16T03:10:40+08:00  [filter] p2: 30 → 17 items (yt: 15 removed, 12 dropped; intra-day: 1 merged; cross-day: 0 dropped)
+2026-04-16T03:10:40+08:00  [filter] p3: 30 → 30 items (yt: 0 removed, 0 dropped; intra-day: 0 merged; cross-day: 0 dropped)
+2026-04-16T03:10:40+08:00  [filter] p4: 12 items (passthrough)
+2026-04-16T03:12:47+08:00  [rewrite] done: 73/73 ok lat=255.8s
+2026-04-16T03:14:59+08:00  [rewrite] done: 73/73 ok lat=257.6s
+2026-04-16T05:24:42+08:00  [filter] p1 intra-day merged item rank=14 'Vietnam Approves 100% Foreign Ownership in E-commerce Logist' (2026-04-10) into rank=11 'Vietnam Eases FDI Rules for Foreign Holding Cos in Tech and ' (2026-04-13) jaccard=0.20
+2026-04-16T05:24:42+08:00  [filter] p1: 30 → 26 items (yt: 3 removed, 3 dropped; intra-day: 1 merged; cross-day: 0 dropped)
+2026-04-16T05:24:42+08:00  [filter] p2 intra-day merged item rank=24 'Citi MD Predicts Prolonged Economic Drag from Iran Tensions' (2026-04-09) into rank=14 'Citigroup Expert Details Iran War's Direct Hit on PH Growth' (2026-04-09) jaccard=0.20
+2026-04-16T05:24:42+08:00  [filter] p2: 30 → 17 items (yt: 15 removed, 12 dropped; intra-day: 1 merged; cross-day: 0 dropped)
+2026-04-16T05:24:42+08:00  [filter] p3: 30 → 30 items (yt: 0 removed, 0 dropped; intra-day: 0 merged; cross-day: 0 dropped)
+2026-04-16T05:24:42+08:00  [filter] p4: 12 items (passthrough)
+2026-04-16T05:25:47+08:00  [score] done: 3 calls, 0 failures, lat=64.2s
+2026-04-16T05:29:44+08:00  [score] done: 3 calls, 0 failures, lat=57.5s
+2026-04-16T05:50:48+08:00  [filter] p1 intra-day merged item rank=14 'Vietnam Approves 100% Foreign Ownership in E-commerce Logist' (2026-04-10) into rank=11 'Vietnam Eases FDI Rules for Foreign Holding Cos in Tech and ' (2026-04-13) jaccard=0.20
+2026-04-16T05:50:48+08:00  [filter] p1: 30 → 26 items (yt: 3 removed, 3 dropped; intra-day: 1 merged; cross-day: 0 dropped)
+2026-04-16T05:50:49+08:00  [filter] p2 intra-day merged item rank=24 'Citi MD Predicts Prolonged Economic Drag from Iran Tensions' (2026-04-09) into rank=14 'Citigroup Expert Details Iran War's Direct Hit on PH Growth' (2026-04-09) jaccard=0.20
+2026-04-16T05:50:49+08:00  [filter] p2: 30 → 17 items (yt: 15 removed, 12 dropped; intra-day: 1 merged; cross-day: 0 dropped)
+2026-04-16T05:50:49+08:00  [filter] p3: 28 → 28 items (yt: 0 removed, 0 dropped; intra-day: 0 merged; cross-day: 0 dropped)
+2026-04-16T05:50:49+08:00  [filter] p4: 12 items (passthrough)
+2026-04-16T05:55:15+08:00  [score] done: 3 calls, 0 failures, lat=265.8s
+2026-04-16T05:57:37+08:00  [score] done: 3 calls, 0 failures, lat=28.9s

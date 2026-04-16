@@ -1,0 +1,49 @@
+{
+  "digest_section": "Philippine Core Operations & Finance",
+  "news_items": [
+    {
+      "rank": 2,
+      "published_date": "2026-04-15",
+      "headline": "ADB Cuts Philippine Growth Forecast Citing Higher Inflation and Weak Demand",
+      "category": "Philippine Macro",
+      "summary": "The **Asian Development Bank** slashed its **2026 growth outlook** for the Philippines due to surging inflation and weakening domestic demand. A **peso crash** is further pressuring remittances, necessitating a shift toward cash reserves.",
+      "sources": [
+        "https://www.youtube.com/watch?v=ROFBecj01sM"
+      ],
+      "score": 95
+    },
+    {
+      "rank": 7,
+      "published_date": "2026-04-12",
+      "headline": "Food Crisis Looms as Oil Shock Disrupts PH Supply Chains",
+      "category": "Philippine E-commerce & Retail",
+      "summary": "Oil-induced supply chain disruptions are creating a **food crisis** and crippling **retail and e-commerce** logistics. Higher transport costs are currently squeezing margins for **microfinance-backed retail** operations.",
+      "sources": [
+        "https://www.youtube.com/watch?v=XVoDe-cOJM0"
+      ],
+      "score": 80
+    },
+    {
+      "rank": 17,
+      "published_date": "2026-04-15",
+      "headline": "Inflation Surge from Oil Hits Consumer Spending Power",
+      "category": "Philippine Consumer Finance",
+      "summary": "The **ADB** warned that inflation is eroding domestic demand and increasing default risks for financial institutions like **Asialink**. Lenders are advised to implement aggressive collection strategies in **high-risk segments**.",
+      "sources": [
+        "https://www.youtube.com/watch?v=ROFBecj01sM"
+      ],
+      "score": 85
+    },
+    {
+      "rank": 3,
+      "published_date": "2026-04-14",
+      "headline": "Strait of Hormuz Blockade Threat Triggers Worst-Case Oil Shock for PH Economy",
+      "category": "Philippine Macro",
+      "summary": "A potential **Strait of Hormuz blockade** could trigger an oil shock tripling the severity of the **1970s crisis**. This geopolitical threat risks exploding fuel costs and crushing **e-commerce logistics** and lending margins.",
+      "sources": [
+        "https://www.youtube.com/watch?v=d7Ta2zo_nUY"
+      ],
+      "score": 95
+    }
+  ]
+}

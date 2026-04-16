@@ -1,0 +1,49 @@
+{
+  "digest_section": "Global Macro, Vietnam & Risk Watch",
+  "news_items": [
+    {
+      "rank": 21,
+      "published_date": "2026-04-14",
+      "headline": "Risk: Quantum Computing Cracks Encryption, Threatens Fintech Security",
+      "category": "Risk Watch",
+      "summary": "A **Google** quantum breakthrough threatens **fintech encryption**, necessitating immediate audits and the adoption of **quantum-resistant technology** across lending platforms.",
+      "sources": [
+        "https://www.technologyreview.com/quantum-risks"
+      ],
+      "score": 97
+    },
+    {
+      "rank": 9,
+      "published_date": "2026-04-14",
+      "headline": "Vietnam GDP Growth Hits 7.5% on Export Boom Despite Regional Tensions",
+      "category": "Vietnam Expansion",
+      "summary": "**Vietnam’s GDP** grew **7.5%** due to an export surge, leading the group to fast-track **e-commerce** and microfinance expansions for local SMEs.",
+      "sources": [
+        "https://www.vietnamnews.vn/economy"
+      ],
+      "score": 87
+    },
+    {
+      "rank": 2,
+      "published_date": "2026-04-13",
+      "headline": "Iran War Redraws Global Energy Map, IEA Warns of Lasting Trade Shifts",
+      "category": "World Macro & Tech",
+      "summary": "The **IEA** reports the **Iran conflict** is permanently redrawing energy trade routes, shifting group lending toward **Asian importers** and LNG-adjacent real estate.",
+      "sources": [
+        "https://www.oilandgas360.com/iea-chief-says-iran-war-will-redraw-global-energy-map/"
+      ],
+      "score": 85
+    },
+    {
+      "rank": 17,
+      "published_date": "2026-04-14",
+      "headline": "Supply Chain AI Tools Cut Logistics Costs 25% for E-commerce Giants",
+      "category": "Global E-commerce",
+      "summary": "**AI logistics tools** have cut shipping costs by **25%**, offering a critical buffer for the group’s e-commerce margins during **freight volatility**.",
+      "sources": [
+        "https://www.flexport.com/ai-supply-chain"
+      ],
+      "score": 75
+    }
+  ]
+}

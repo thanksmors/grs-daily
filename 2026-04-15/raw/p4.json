@@ -1,0 +1,125 @@
+{
+  "digest_section": "Strategic Expos, Trade Events & Export Opportunities",
+  "events_and_opportunities": [
+    {
+      "rank": 1,
+      "name": "ITB Asia/MICE Show Asia 2026",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-10-21",
+      "location": "MBS, Singapore",
+      "summary": "Asia's largest B2B travel trade show connects MICE, leisure, and corporate leaders for partnerships in tourism and hospitality.[4][1]",
+      "link": "https://www.itb-asia.com"
+    },
+    {
+      "rank": 2,
+      "name": "Hotel Investment Conference Asia Pacific 2026",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-10-20",
+      "location": "Fairmont Singapore & Swissotel The Stamford, Singapore",
+      "summary": "Premier conference for hotel and real estate investors targets high-value deals in Asia Pacific hospitality and proptech opportunities.[1]",
+      "link": "https://www.ttgasia.com"
+    },
+    {
+      "rank": 3,
+      "name": "Travel Tech Asia",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-10-22",
+      "location": "Sands Expo & Convention Centre, Singapore",
+      "summary": "Showcases travel technology innovations including martech, AI, and e-commerce solutions for advertising and marketing synergies.[1]",
+      "link": "https://www.ttgasia.com"
+    },
+    {
+      "rank": 4,
+      "name": "9th Hospitality Philippines Conference",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-09-09",
+      "location": "Marriott, Manila, Philippines",
+      "summary": "Key Philippine event for hospitality leaders drives tourism, real estate, and hotel investments with local networking.[1]",
+      "link": "https://www.ttgasia.com"
+    },
+    {
+      "rank": 5,
+      "name": "Seafood Expo Asia",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-09-02",
+      "location": "Sands Expo & Convention Centre, Singapore",
+      "summary": "Major seafood trade expo links suppliers and buyers, offering health food export opportunities from Philippines.[2]",
+      "link": "https://www.seafoodexpo.com"
+    },
+    {
+      "rank": 6,
+      "name": "Routes Asia 2026",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-04-14",
+      "location": "Xi’an, China",
+      "summary": "Aviation routing event boosts tourism and hospitality via new air corridors critical for resorts and travel investments.[1]",
+      "link": "https://www.ttgasia.com"
+    },
+    {
+      "rank": 7,
+      "name": "FHA Food & Hospitality Asia",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-04-21",
+      "location": "Singapore Expo, Singapore",
+      "summary": "Leading food and hospitality expo highlights health foods, tourism synergies, and supply chain for e-commerce integration.[1]",
+      "link": "https://www.ttgasia.com"
+    },
+    {
+      "rank": 8,
+      "name": "Guangzhou International Travel Fair (GITF)",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-04-21",
+      "location": "Canton Fair Complex, Guangzhou, China",
+      "summary": "Massive travel fair opens tourism partnerships and export corridors for Philippine products to China market.[1]",
+      "link": "https://www.ttgasia.com"
+    },
+    {
+      "rank": 9,
+      "name": "HOTELEX Shenzhen",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-10-13",
+      "location": "Shenzhen, China",
+      "summary": "Hospitality and food expo targets proptech, hotels, and health foods with China networking for investments.[1]",
+      "link": "https://www.ttgasia.com"
+    },
+    {
+      "rank": 10,
+      "name": "The Business of Events powered by PCMA Asia Pacific",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-04-12",
+      "location": "MBS, Singapore",
+      "summary": "Events industry summit fosters MICE connections for marketing, advertising, and tourism business growth.[1]",
+      "link": "https://www.ttgasia.com"
+    },
+    {
+      "rank": 11,
+      "name": "IT&CM Asia & CTW AP",
+      "type": "Expo/Event",
+      "announcement_date": "2026-01-01",
+      "event_date": "2026-09-22",
+      "location": "Bangkok, Thailand",
+      "summary": "MICE and travel event builds regional networks for e-commerce, martech, and hospitality expansions.[1]",
+      "link": "https://www.ttgasia.com"
+    },
+    {
+      "rank": 12,
+      "name": "Philippine High-Value Export Push to ASEAN",
+      "type": "Export Opportunity",
+      "announcement_date": "2026-04-15",
+      "event_date": "2026-10-01",
+      "location": "ASEAN Region",
+      "summary": "New trade corridors via ASEAN agreements target Philippine health foods, e-commerce exports amid RCEP growth.",
+      "link": "https://www.ttgasia.com"
+    }
+  ]
+}
